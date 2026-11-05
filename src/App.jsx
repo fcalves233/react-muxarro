@@ -1,121 +1,123 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import muxarroPlan from './assets/muxarro-plano.jpg'
+import muxarroView from './assets/muxarro-view.jpeg'
+import { copy } from './i18n/copy.jsx'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [language, setLanguage] = useState('pt')
+  const [copied, setCopied] = useState(false)
+  const t = copy[language]
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en'
+    document.title = t.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.description)
+  }, [language, t.description, t.title])
+
+  async function shareCampaign() {
+    const shareData = {
+      title: t.shareTitle,
+      text: t.shareText,
+      url: window.location.href,
+    }
+
+    if (navigator.share) {
+      await navigator.share(shareData)
+      return
+    }
+
+    await navigator.clipboard.writeText(shareData.url)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2400)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main>
+      <header className="site-header">
+        <a className="wordmark" href="#home" aria-label={t.homeLabel}>
+          <span>{t.projectName}<span className="wordmark-period">.</span></span>
+        </a>
+        <nav aria-label={t.navigationLabel}>
+          <a href="#why">{t.whyNav}</a>
+          <a href="#action">{t.actionNav}</a>
+        </nav>
+        <div className="header-tools">
+          <div className="language-switch" role="group" aria-label={t.languageLabel}>
+            <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
+            <button type="button" aria-pressed={language === 'pt'} onClick={() => setLanguage('pt')}>PT</button>
+          </div>
+          <a className="header-cta" href="#action">{t.headerAction} <span aria-hidden="true">↗</span></a>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+      </header>
+
+      <section className="hero" id="home" aria-labelledby="hero-title">
+        <img
+          className="hero-image"
+          src={muxarroView}
+          alt={t.heroAlt}
+        />
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <p className="eyebrow hero-eyebrow"><span /> {t.heroEyebrow}</p>
+          <h1 id="hero-title">{t.heroTitle}</h1>
+          <p className="hero-copy">{t.heroCopy}</p>
+          <a className="button button-light" href="#why">{t.discover} <span aria-hidden="true">↓</span></a>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        <div className="hero-caption"><span>01 / 03</span><span>{t.landCaption}</span></div>
+        <div className="hero-side-note">{t.sideNote}</div>
       </section>
 
-      <div className="ticks"></div>
+      <section className="intro-band" aria-label={t.introLabel}>
+        <p>{t.intro}</p>
+        <span className="intro-mark" aria-hidden="true">✳</span>
+      </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <section className="why-section" id="why">
+        <div className="section-index"><span>01</span><span className="index-line" /></div>
+        <div className="why-heading">
+          <p className="eyebrow">{t.landscapeEyebrow}</p>
+          <h2>{t.whyTitle}</h2>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+        <div className="why-copy">
+          <p className="why-lede">{t.whyLead}</p>
+          <p>{t.whyCopy}</p>
+          <a className="text-link" href="#action">{t.protectLink} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div className="landscape-detail">
+          <img
+            src={muxarroPlan}
+            alt={t.detailAlt}
+            loading="lazy"
+          />
+          <span className="image-label">{t.imageCaption}</span>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <section className="action-section" id="action">
+        <div className="action-topline"><span>{t.actionTopline}</span><span>{t.actionLocation}</span></div>
+        <div className="action-content">
+          <p className="eyebrow">{t.actionEyebrow}</p>
+          <h2>{t.actionTitle}</h2>
+          <p>{t.actionCopy}</p>
+          <div className="action-buttons">
+            <button className="button button-coral" type="button" onClick={shareCampaign}>
+              <span aria-hidden="true">↗</span> {copied ? t.copied : t.share}
+            </button>
+            <a className="button button-newsletter" href="https://example.com/newsletter" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> {t.newsletter}
+            </a>
+          </div>
+        </div>
+        <div className="action-aside"><span className="aside-star" aria-hidden="true">✳</span><span>{t.aside}</span></div>
+      </section>
+
+      <footer className="site-footer">
+        <a className="wordmark footer-mark" href="#home"><span>{t.projectName}<span className="wordmark-period">.</span></span></a>
+        <p>{t.footerTagline}</p>
+        <a href="#home">{t.backToTop} ↑</a>
+      </footer>
+    </main>
   )
 }
 

@@ -104,7 +104,7 @@ function App() {
             <button className="button button-coral" type="button" onClick={shareCampaign}>
               <span aria-hidden="true">↗</span> {copied ? t.copied : t.share}
             </button>
-            <a className="button button-newsletter" href="https://example.com/newsletter" target="_blank" rel="noopener noreferrer">
+            <a className="button button-newsletter" href="https://www.google.com/search?client=opera&q=banana&sourceid=opera&ie=UTF-8&oe=UTF-8" target="_blank" rel="noopener noreferrer">
               <span aria-hidden="true">↗</span> {t.newsletter}
             </a>
           </div>

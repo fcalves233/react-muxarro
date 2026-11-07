@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import muxarroPlan from '../assets/muxarro-plano.jpg'
 import muxarroView from '../assets/muxarro-view.jpeg'
 import { copy } from '../i18n/copy.jsx'
@@ -8,7 +9,6 @@ function HomePage() {
   const [language, setLanguage] = useState('pt')
   const [copied, setCopied] = useState(false)
   const t = copy[language]
-  const homeUrl = import.meta.env.BASE_URL
 
   useEffect(() => {
     document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en'
@@ -97,9 +97,9 @@ function HomePage() {
             <button className="button button-coral" type="button" onClick={shareCampaign}>
               <span aria-hidden="true">↗</span> {copied ? t.copied : t.share}
             </button>
-            <a className="button button-newsletter" href={`${homeUrl}newsletter-subscribe`}>
+            <Link className="button button-newsletter" to="/newsletter-subscribe">
               <span aria-hidden="true">↗</span> {t.newsletter}
-            </a>
+            </Link>
           </div>
         </div>
         <div className="action-aside"><span className="aside-star" aria-hidden="true">✳</span><span>{t.aside}</span></div>

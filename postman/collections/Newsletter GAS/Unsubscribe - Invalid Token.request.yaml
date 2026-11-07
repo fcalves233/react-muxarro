@@ -1,0 +1,21 @@
+$kind: http-request
+name: Unsubscribe - Invalid Token
+order: 6000
+url: 'https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec?action=unsubscribe&token=invalid-token-12345'
+method: GET
+queryParams:
+  - key: action
+    value: unsubscribe
+  - key: token
+    value: invalid-token-12345
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response body contains 'Invalid or expired unsubscribe link'", function () {
+        pm.expect(pm.response.text()).to.include("Invalid or expired unsubscribe link");
+      });

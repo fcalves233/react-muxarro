@@ -1,0 +1,30 @@
+$kind: http-request
+name: Subscribe - Invalid Action
+order: 3000
+url: 'https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "action": "invalid_action"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response body has status equal to 'error'", function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.status).to.eql("error");
+      });
+
+      pm.test("Response body message contains 'Invalid action'", function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.message).to.include("Invalid action");
+      });

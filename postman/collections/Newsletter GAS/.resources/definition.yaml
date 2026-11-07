@@ -1,0 +1,3 @@
+$kind: collection
+name: Newsletter GAS
+description: Tests for the Google Apps Script newsletter web app backend.

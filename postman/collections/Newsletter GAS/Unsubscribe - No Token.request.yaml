@@ -1,0 +1,19 @@
+$kind: http-request
+name: Unsubscribe - No Token
+order: 7000
+url: 'https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec?action=unsubscribe'
+method: GET
+queryParams:
+  - key: action
+    value: unsubscribe
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response body contains 'Invalid Request'", function () {
+        pm.expect(pm.response.text()).to.include("Invalid Request");
+      });

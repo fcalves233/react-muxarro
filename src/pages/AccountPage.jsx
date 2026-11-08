@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { copy } from '../i18n/copy.jsx'
@@ -30,12 +30,6 @@ function AccountPage() {
         <div><dt>{page.emailLabel}</dt><dd>{user.email}</dd></div>
         <div><dt>{page.roleLabel}</dt><dd>{user.role}</dd></div>
       </dl>
-      {user.role.toLowerCase() === 'admin' && (
-        <Link className="button button-newsletter newsletter-submit" to="/newsletter-broadcast">
-          {page.broadcast}
-          <span aria-hidden="true">↗</span>
-        </Link>
-      )}
       <button className="button button-coral newsletter-submit" type="button" onClick={handleLogout}>
         {page.logout}
       </button>

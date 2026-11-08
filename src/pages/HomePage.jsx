@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import muxarroPlan from '../assets/muxarro-plano.jpg'
 import muxarroView from '../assets/muxarro-view.jpeg'
+import AdminBroadcastLink from '../components/AdminBroadcastLink.jsx'
 import { copy } from '../i18n/copy.jsx'
 import '../App.css'
 
@@ -44,6 +45,7 @@ function HomePage() {
           <a href="#action">{t.actionNav}</a>
         </nav>
         <div className="header-tools">
+          <AdminBroadcastLink language={language} />
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
             <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
             <button type="button" aria-pressed={language === 'pt'} onClick={() => setLanguage('pt')}>PT</button>

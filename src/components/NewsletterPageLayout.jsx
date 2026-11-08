@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { copy } from '../i18n/copy.jsx'
+import AdminBroadcastLink from './AdminBroadcastLink.jsx'
 import './newsletter.css'
 
 function NewsletterPageLayout({ language, setLanguage, title, description, eyebrow, heading, intro, backHome, children }) {
@@ -19,6 +20,7 @@ function NewsletterPageLayout({ language, setLanguage, title, description, eyebr
           <span>{t.projectName}<span className="wordmark-period">.</span></span>
         </Link>
         <div className="header-tools">
+          <AdminBroadcastLink language={language} />
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
             <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
             <button type="button" aria-pressed={language === 'pt'} onClick={() => setLanguage('pt')}>PT</button>

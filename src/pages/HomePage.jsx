@@ -108,6 +108,7 @@ function HomePage() {
       <footer className="site-footer">
         <a className="wordmark footer-mark" href="#home"><span>{t.projectName}<span className="wordmark-period">.</span></span></a>
         <p>{t.footerTagline}</p>
+        <Link className="account-login-link" to="/login">{t.accountLogin}</Link>
         <a href="#home">{t.backToTop} ↑</a>
       </footer>
     </main>

@@ -130,6 +130,40 @@
   transform: none;
 }
 
+.auth-switch {
+  margin: 24px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.auth-switch a {
+  color: var(--pine);
+  font-weight: 700;
+}
+
+.account-details {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 24px;
+}
+
+.account-details div {
+  display: grid;
+  gap: 5px;
+}
+
+.account-details dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.account-details dd {
+  margin: 0;
+  color: var(--pine);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
 .newsletter-footer {
   padding: 22px 6.2%;
   background: #e8e4d9;

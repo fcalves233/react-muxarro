@@ -520,11 +520,16 @@ main {
 }
 
 .site-footer p,
+.site-footer .account-login-link,
 .site-footer > a:last-child {
   margin: 0;
   color: var(--ink-soft);
   font-size: 10px;
   text-decoration: none;
+}
+
+.site-footer .account-login-link {
+  color: var(--pine);
 }
 
 @keyframes content-arrive {
@@ -839,4 +844,3 @@ main {
     transition-duration: 0.01ms !important;
   }
 }
-

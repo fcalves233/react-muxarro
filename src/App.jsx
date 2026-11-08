@@ -1,15 +1,24 @@
 import { Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext.jsx'
+import ProtectedRoute from './auth/ProtectedRoute.jsx'
+import AccountPage from './pages/AccountPage.jsx'
+import AuthPage from './pages/AuthPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import NewsletterBroadcastPage from './pages/NewsletterBroadcastPage.jsx'
 import NewsletterSubscribePage from './pages/NewsletterSubscribePage.jsx'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/newsletter-broadcast" element={<NewsletterBroadcastPage />} />
-      <Route path="/newsletter-subscribe" element={<NewsletterSubscribePage />} />
-      <Route path="*" element={<HomePage />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+        <Route path="/newsletter-broadcast" element={<ProtectedRoute requiredRole="admin"><NewsletterBroadcastPage /></ProtectedRoute>} />
+        <Route path="/newsletter-subscribe" element={<NewsletterSubscribePage />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </AuthProvider>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { useNewsletterSubmission } from '../hooks/useNewsletterSubmission.js'
 import { copy } from '../i18n/copy.jsx'
 
@@ -7,12 +8,13 @@ function NewsletterBroadcastPage() {
   const [language, setLanguage] = useState('pt')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
+  const { token } = useAuth()
   const { isConfigured, isSending, status, submit } = useNewsletterSubmission()
   const page = copy[language].newsletterPages
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const wasSent = await submit({ action: 'broadcast', subject, body })
+    const wasSent = await submit({ action: 'broadcast', subject, body, token })
     if (wasSent) {
       setSubject('')
       setBody('')

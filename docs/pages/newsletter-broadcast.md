@@ -6,6 +6,6 @@
 - Submission state: `src/hooks/useNewsletterSubmission.js`
 - Styles: `src/components/newsletter.css`
 
-The form submits `{ action: "broadcast", subject, body }` to the configured Apps Script URL. The body accepts HTML, and Apps Script appends each subscriber's unsubscribe link.
+The form submits `{ action: "broadcast", subject, body, token }` to the configured Apps Script URL. The body accepts HTML, and Apps Script appends each subscriber's unsubscribe link. The server verifies that the session belongs to an administrator with an unexpired session before sending.
 
-**Access warning:** this route is public, and the documented Apps Script handler does not authenticate broadcast requests. Restrict access or add server-side authorization before using it with a production subscriber list. See the [newsletter architecture](../../DOCS.md#newsletter-architecture--subscriber-management).
+New accounts receive the `user` role. Promote trusted administrators by changing their role in the `Users` sheet. Login, signup, newsletter subscription, and broadcast actions are routed through the same Apps Script deployment and spreadsheet.

@@ -127,3 +127,120 @@ sequenceDiagram
     end
  
 ```
+
+## User Auth Architecture
+
+### Google Apps Script Code with Structured Logging
+
+In Google Apps Script (GAS), using `console.warn()` and `console.error()` records structured execution logs in the Google Apps Script **Executions** tab.
+
+### Implementation Architecture Documentation
+
+The `Users` sheet stores one header row (`Email`, `Password Hash`, `Role`, `Session Token Hash`, `Session Expires At`) followed by one account per row. The login endpoint accepts `{"action":"login","email":"…","password":"…"}`; registration accepts `{"action":"signup","email":"…","password":"…"}`. New accounts are assigned the `user` role and are signed in immediately after registration. Sessions expire after 12 hours; only the token hash and expiry are stored in the sheet. Login, signup, newsletter subscription, and broadcast actions are handled by the same Apps Script web app. Configure `VITE_NEWSLETTER_SCRIPT_URL` with its deployed web app URL. The auth and newsletter handlers must use the same spreadsheet.
+
+#### System Architecture Overview
+
+The system provides client-side authentication and session routing for a React Single Page Application (SPA) hosted on GitHub Pages, backed by a Google Apps Script (GAS) Web App reading from a Google Sheets database.
+
+```
+       ┌────────────────────────────────────────────────────────┐
+       │             Browser Client (GitHub Pages)              │
+       │                                                        │
+       │   ┌────────────────┐            ┌──────────────────┐   │
+       │   │   AuthContext  │───────────►│   HashRouter     │   │
+       │   └───────┬────────┘            │ (Route Guards)   │   │
+       │           │                     └──────────────────┘   │
+       └───────────┼────────────────────────────────────────────┘
+                   │ 
+                   │  1. Simple POST Request
+                   │     Content-Type: text/plain;charset=utf-8
+                   ▼ 
+       ┌────────────────────────────────────────────────────────┐
+       │            Google Infrastructure / GAS App             │
+       │                                                        │
+       │   ┌────────────────┐            ┌──────────────────┐   │
+       │   │ script.google  │───────────►│ script.google    │   │
+       │   │  (302 Redir)   │            │ usercontent.com  │   │
+       │   └────────────────┘            └────────┬─────────┘   │
+       │                                          │             │
+       │                                 2. Runs doPost()       │
+       │                                          │             │
+       │                                          ▼             │
+       │                                 ┌──────────────────┐   │
+       │                                 │ Google Apps      │   │
+       │                                 │ Script Web App   │   │
+       │                                 └────────┬─────────┘   │
+       └──────────────────────────────────────────┼─────────────┘
+                                                  │
+                                                  │ 3. Read & Verify
+                                                  ▼
+                                       ┌──────────────────────┐
+                                       │  Google Sheets DB    │
+                                       │    ("Users" Tab)     │
+                                       └──────────────────────┘
+
+```
+
+#### Key Technical Considerations & Constraints
+
+1. **HashRouter and Single-Page App (SPA) Routing:**
+* **Constraint:** GitHub Pages serves static files and returns `404 Not Found` errors when directly reloading deep URL paths (e.g., `[domain.com/dashboard](https://domain.com/dashboard)`) because no server exists to map client-side routes.
+* **Implementation:** `HashRouter` formats all internal paths behind the URL hash symbol (e.g., `[domain.com/#/dashboard](https://domain.com/#/dashboard)`). Browsers evaluate everything after `#` locally without sending request paths to the GitHub server, making route transitions and page refreshes work smoothly.
+
+
+2. **CORS Protocol Handling & Preflight Avoidance:**
+* **Constraint:** Google Apps Script Web Apps handle cross-origin execution via HTTP `302 Redirects` to `script.googleusercontent.com`. However, GAS cannot respond to HTTP `OPTIONS` preflight checks. Attempting `Content-Type: application/json` triggers a preflight check and breaks the request.
+* **Implementation:** Pass `headers: { 'Content-Type': 'text/plain;charset=utf-8' }` in the React `fetch()` call. This satisfies the browser's "Simple Request" rules, bypassing preflight `OPTIONS` calls while allowing stringified JSON (`JSON.stringify()`) to be passed to and parsed by GAS.
+
+
+3. **Session Persistence & Route Guarding:**
+* **Authentication State:** Managed via `AuthContext` in React and backed up to `localStorage` (persisting user role and session token).
+* **Security Boundary:** Client-side route guards (`ProtectedRoute`) block unauthorized UI access in the client browser. However, **all restricted data read/write calls must execute back to GAS for server-side verification** before accessing Google Sheets resources.
+
+
+
+---
+
+### Sequence & Interaction Flow (Mermaid Diagram)
+
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant App as React App
+    participant Auth as AuthContext
+    participant GAS as Apps Script Web App
+    participant Sheet as Google Sheets
+
+    User->>App: Navigates to protected route
+    App->>Auth: Evaluate auth state
+    alt User token absent in localStorage
+        Auth-->>App: Return Unauthenticated
+        App-->>User: Redirect to login route
+    end
+
+    User->>App: Enters email and password
+    App->>Auth: Submit credentials
+    Auth->>GAS: POST exec request with text plain header
+    Note over Auth,GAS: Bypasses preflight and sends JSON string
+
+    GAS->>GAS: Parse JSON string and hash password
+    GAS->>Sheet: Query Users tab for matching email
+    
+    alt Credentials match
+        Sheet-->>GAS: Return matching user row
+        GAS->>GAS: Generate token and log success
+        GAS-->>Auth: Return success with token and user object
+        Auth->>Auth: Save token and user to localStorage
+        Auth-->>App: Update state to authenticated
+        App-->>User: Navigate to protected page
+    else Invalid credentials
+        Sheet-->>GAS: Return no match or empty row
+        GAS->>GAS: Log login failure warning
+        GAS-->>Auth: Return error message
+        Auth-->>App: Return failure status
+        App-->>User: Render error UI message
+    end
+
+```

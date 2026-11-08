@@ -102,6 +102,14 @@ function HomePage() {
             <Link className="button button-newsletter" to="/newsletter-subscribe">
               <span aria-hidden="true">↗</span> {t.newsletter}
             </Link>
+            <a
+              className="button button-newsletter"
+              href="https://www.instagram.com/juntospelomuxarro?xtok=MTNpM3VzMTZtdjliYg%3D%3D&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span aria-hidden="true">↗</span> {t.instagram}
+            </a>
           </div>
         </div>
         <div className="action-aside"><span className="aside-star" aria-hidden="true">✳</span><span>{t.aside}</span></div>

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const sourceRoot = path.dirname(fileURLToPath(import.meta.url))
 const destinationRoot = path.resolve(sourceRoot, '..', 'muxarro-live')
+const deploymentRemote = 'https://github.com/juntospelomuxarro/muxarro-live.git'
 const configPath = path.join(sourceRoot, 'vite.config.js')
 const distPath = path.join(sourceRoot, 'dist')
 const dryRun = process.argv.includes('--dry-run')
@@ -94,7 +95,7 @@ try {
       console.log('The build matches the current deployment; nothing to commit or push.')
     } else {
       runGit(['commit', '-m', 'Deploy Muxarro site'])
-      runGit(['push'])
+      runGit(['push', deploymentRemote, 'HEAD:main'])
       console.log('Deployment committed and pushed.')
     }
   }

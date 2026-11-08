@@ -1,8 +1,9 @@
 ## TODO
 
-- figure out how to store state (newsletter subscriptions, associtaion partners, conitribution status, etc.)
-    - DB (and do we need a backend to manage it?)
-    - third parties?
+- content:
+    - group should decide what the website text content is
+    - link to instagram
+    - view for the pdf presentation
 
 - newsletter
     - add a capthac on subscribe before sending POST

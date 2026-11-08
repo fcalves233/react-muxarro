@@ -9,14 +9,15 @@
 
 - figure out if there is a way to set up payment through the website using MB way and card numbers/transfers
     - stripe?
-    -direct MB way integration?
+    - direct MB way integration?
         - again, do we need a backend for this?
+    - maybe just a "referencia de pagamento" page
 
-    ## Page Guides
+## Page Guides
 
-    - [Home page](docs/pages/home.md)
-    - [Newsletter subscribe page](docs/pages/newsletter-subscribe.md)
-    - [Newsletter broadcast page](docs/pages/newsletter-broadcast.md)
+- [Home page](docs/pages/home.md)
+- [Newsletter subscribe page](docs/pages/newsletter-subscribe.md)
+- [Newsletter broadcast page](docs/pages/newsletter-broadcast.md)
 
 
 ## Newsletter Architecture & Subscriber Management
@@ -68,7 +69,6 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 
 https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec
 
-AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA
 
 ### Diagram
 

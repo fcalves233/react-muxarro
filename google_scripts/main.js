@@ -22,6 +22,8 @@ function doPost(e) {
         return handleLogin(data.email, data.password);
       case "signup":
         return handleSignup(data.email, data.password);
+      case "requestAdminAccess":
+        return requestAdminAccess(data.token);
       case "subscribe":
         return handleSubscribe(data.email);
       case "broadcast":
@@ -42,6 +44,10 @@ function doGet(e) {
 
   if (action === "unsubscribe" && token) {
     return handleUnsubscribe(token);
+  }
+
+  if (action === "approveAdmin" && token) {
+    return approveAdminAccess(token);
   }
 
   return HtmlService.createHtmlOutput("<h2>Invalid Request</h2>");

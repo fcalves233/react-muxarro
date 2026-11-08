@@ -125,7 +125,7 @@ sequenceDiagram
     GAS->>Sheet: Update Column B status to "Unsubscribed"
     GAS-->>User: Render HTML confirmation page
     end
- 
+
 ```
 
 ## User Auth Architecture
@@ -136,7 +136,7 @@ In Google Apps Script (GAS), using `console.warn()` and `console.error()` record
 
 ### Implementation Architecture Documentation
 
-The `Users` sheet stores one header row (`Email`, `Password Hash`, `Role`, `Session Token Hash`, `Session Expires At`) followed by one account per row. The login endpoint accepts `{"action":"login","email":"…","password":"…"}`; registration accepts `{"action":"signup","email":"…","password":"…"}`. New accounts are assigned the `user` role and are signed in immediately after registration. Sessions expire after 12 hours; only the token hash and expiry are stored in the sheet. Login, signup, newsletter subscription, and broadcast actions are handled by the same Apps Script web app. Configure `VITE_NEWSLETTER_SCRIPT_URL` with its deployed web app URL. The auth and newsletter handlers must use the same spreadsheet.
+The `Users` sheet stores one header row (`Email`, `Password Hash`, `Role`, `Session Token Hash`, `Session Expires At`) followed by one account per row. The login endpoint accepts `{"action":"login","email":"…","password":"…"}`; registration accepts `{"action":"signup","email":"…","password":"…"}`. New accounts are assigned the `user` role and are signed in immediately after registration. Sessions expire after 12 hours; only the token hash and expiry are stored in the sheet. Login, signup, admin-access requests, newsletter subscription, and broadcast actions are handled by the same Apps Script web app. An authenticated user can request administrator access; GAS verifies their session and emails all configured admin accounts. The email contains a one-time approval link, valid for 24 hours, that changes the requesting user's role to `admin`. Configure `VITE_NEWSLETTER_SCRIPT_URL` with its deployed web app URL. The auth and newsletter handlers must use the same spreadsheet.
 
 #### System Architecture Overview
 
@@ -243,4 +243,49 @@ sequenceDiagram
         App-->>User: Render error UI message
     end
 
+```
+
+#### Admin Access Request & Approval Flow
+
+The account page only offers an admin-access request to users whose current account role is not `admin`. The client sends `{ "action": "requestAdminAccess", "token": "<session-token>" }` to the shared GAS web app. GAS hashes the session token and matches it against the `Users` sheet, requiring that the session has not expired and that the requester is not already an admin. It gathers the configured admin email addresses from that same sheet.
+
+GAS generates a separate approval token, stores the requester email and a 24-hour expiry in Script Properties under a key derived from the token's hash, and emails all admins an approval button (with a plain-text link as a fallback). The approval URL calls `doGet` with `action=approveAdmin` and the token. GAS hashes the supplied token to locate the stored request, acquires a script lock, checks that the request exists and has not expired, and changes the matching user's role in the `Users` sheet to `admin`. It then deletes the request property so the link cannot be used again. Invalid, expired, missing-user, and already-used links do not change any account role.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    actor Admin
+    participant App as React Account Page
+    participant GAS as Apps Script Web App
+    participant Props as Script Properties
+    participant Mail as Gmail
+    participant Sheet as Users Sheet
+
+    User->>App: Selects "Request administrator access"
+    App->>GAS: POST {action: requestAdminAccess, token}
+    GAS->>Sheet: Hash token and find active user session
+    alt Missing, invalid, expired, or already-admin session
+        GAS-->>App: Return error without sending email
+    else Valid non-admin session
+        GAS->>Sheet: Read configured admin accounts
+        alt No admin accounts configured
+            GAS-->>App: Return configuration error
+        else Admin recipients found
+            GAS->>Props: Store requester email and 24-hour expiry under hashed approval-token key
+            GAS->>Mail: Email all admins with one-time approval link
+            Mail-->>Admin: Admin access request and approval button
+            GAS-->>App: Return request sent
+            Admin->>GAS: GET ?action=approveAdmin&token=...
+            GAS->>GAS: Acquire script lock and hash approval token
+            GAS->>Props: Find pending approval and verify expiry
+            alt Token missing, expired, or already used
+                GAS-->>Admin: Render invalid/expired link response
+            else Valid pending approval
+                GAS->>Sheet: Find requester and set role to admin
+                GAS->>Props: Delete pending approval
+                GAS-->>Admin: Render approval confirmation
+            end
+        end
+    end
 ```

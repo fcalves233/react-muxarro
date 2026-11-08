@@ -4,7 +4,7 @@ import { copy } from '../i18n/copy.jsx'
 import AdminBroadcastLink from './AdminBroadcastLink.jsx'
 import './newsletter.css'
 
-function NewsletterPageLayout({ language, setLanguage, title, description, eyebrow, heading, intro, backHome, children }) {
+function NewsletterPageLayout({ language, setLanguage, title, description, eyebrow, heading, intro, backHome, showLoginLink = true, children }) {
   const t = copy[language]
 
   useEffect(() => {
@@ -34,7 +34,10 @@ function NewsletterPageLayout({ language, setLanguage, title, description, eyebr
         <p className="newsletter-intro">{intro}</p>
         {children}
       </section>
-      <footer className="newsletter-footer">{t.footerTagline}</footer>
+      <footer className="newsletter-footer">
+        <span>{t.footerTagline}</span>
+        {showLoginLink && <Link to="/login">{t.accountLogin}</Link>}
+      </footer>
     </main>
   )
 }

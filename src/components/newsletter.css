@@ -165,10 +165,24 @@
 }
 
 .newsletter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 22px 6.2%;
   background: #e8e4d9;
   color: var(--ink-soft);
   font-size: 11px;
+}
+
+.newsletter-footer a {
+  color: var(--pine);
+  text-decoration: none;
+}
+
+.newsletter-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 560px) {

@@ -25,6 +25,7 @@ function AccountPage() {
       heading={page.account.heading}
       intro={page.account.intro}
       backHome={page.backHome}
+      showLoginLink={false}
     >
       <dl className="account-details">
         <div><dt>{page.emailLabel}</dt><dd>{user.email}</dd></div>

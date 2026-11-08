@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import muxarroPlan from '../assets/muxarro-plano.jpg'
-import muxarroView from '../assets/muxarro-view.jpeg'
 import AdminBroadcastLink from '../components/AdminBroadcastLink.jsx'
 import { copy } from '../i18n/copy.jsx'
 import '../App.css'
@@ -55,8 +54,6 @@ function HomePage() {
       </header>
 
       <section className="hero" id="home" aria-labelledby="hero-title">
-        <img className="hero-image" src={muxarroView} alt={t.heroAlt} />
-        <div className="hero-shade" />
         <div className="hero-content">
           <p className="eyebrow hero-eyebrow"><span /> {t.heroEyebrow}</p>
           <h1 id="hero-title">{t.heroTitle}</h1>
@@ -65,6 +62,9 @@ function HomePage() {
         </div>
         <div className="hero-caption"><span>01 / 03</span><span>{t.landCaption}</span></div>
         <div className="hero-side-note">{t.sideNote}</div>
+        <svg className="hero-wave" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 24 C15 8 30 8 45 24 S75 40 90 24 S120 8 135 24 S165 40 180 24 S210 8 225 24 S255 40 270 24 S285 8 300 24" />
+        </svg>
       </section>
 
       <section className="intro-band" aria-label={t.introLabel}>

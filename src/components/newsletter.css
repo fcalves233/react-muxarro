@@ -1,8 +1,17 @@
 .newsletter-page {
+  --pine: #2046ad;
+  --yellow-ink: #142d66;
+  --paper: #fffdf6;
+  --moss: #2046ad;
+  --coral: #ffd12f;
+  --ink-soft: #3b4c78;
+  --serif: 'DM Sans', 'Segoe UI', sans-serif;
+  --sans: 'DM Sans', 'Segoe UI', sans-serif;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--paper);
+  color: var(--pine);
 }
 
 .newsletter-header {
@@ -30,6 +39,16 @@
   color: var(--coral);
 }
 
+.newsletter-header .wordmark {
+  max-width: 33%;
+  padding: 9px 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+
 .newsletter-content {
   width: min(680px, calc(100% - 48px));
   margin: 0 auto;
@@ -42,10 +61,16 @@
   max-width: 600px;
   margin: 20px 0 16px;
   color: var(--pine);
-  font-family: var(--serif);
-  font-size: 72px;
-  font-weight: 400;
-  line-height: 0.98;
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-size: clamp(58px, 8vw, 82px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.newsletter-content > .eyebrow {
+  color: var(--pine);
 }
 
 .newsletter-intro {
@@ -72,9 +97,9 @@
 .newsletter-form textarea {
   width: 100%;
   padding: 13px 14px;
-  border: 1px solid #b8bbae;
-  border-radius: 2px;
-  background: #fffefa;
+  border: 1px solid #9ba9cb;
+  border-radius: 4px;
+  background: #fff;
   color: var(--pine);
   font: inherit;
   font-size: 14px;
@@ -92,8 +117,8 @@
 
 .newsletter-form input:focus,
 .newsletter-form textarea:focus {
-  border-color: var(--moss);
-  outline: 2px solid rgb(119 132 94 / 20%);
+  border-color: var(--pine);
+  outline: 2px solid rgb(32 70 173 / 20%);
   outline-offset: 1px;
 }
 
@@ -107,8 +132,8 @@
 .newsletter-notice {
   margin: 10px 0 2px;
   padding: 12px 14px;
-  border-left: 3px solid var(--moss);
-  background: #e9eadf;
+  border-left: 3px solid var(--pine);
+  background: #e6ecfa;
   color: var(--pine);
   font-size: 12px;
   line-height: 1.6;
@@ -128,6 +153,18 @@
   cursor: not-allowed;
   opacity: 0.55;
   transform: none;
+}
+
+.newsletter-content .button-newsletter {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: var(--yellow-ink);
+}
+
+.newsletter-content .button-newsletter:hover {
+  border-color: #ffe16b;
+  background: #ffe16b;
+  color: var(--yellow-ink);
 }
 
 .auth-switch {
@@ -170,19 +207,82 @@
   justify-content: space-between;
   gap: 16px;
   padding: 22px 6.2%;
-  background: #e8e4d9;
-  color: var(--ink-soft);
+  background: #17398f;
+  color: rgb(255 255 255 / 78%);
   font-size: 11px;
 }
 
 .newsletter-footer a {
-  color: var(--pine);
+  color: var(--paper);
   text-decoration: none;
 }
 
 .newsletter-footer a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .newsletter-page {
+    background: #171b26;
+    color: #e8ebf3;
+  }
+
+  .newsletter-content h1,
+  .newsletter-content > .eyebrow,
+  .newsletter-form label,
+  .account-details dd,
+  .auth-switch a {
+    color: #e8ebf3;
+  }
+
+  .newsletter-intro,
+  .newsletter-field-note,
+  .auth-switch,
+  .account-details dt {
+    color: #c2c9d6;
+  }
+
+  .newsletter-form input,
+  .newsletter-form textarea {
+    border-color: #59647a;
+    background: #222a3a;
+    color: #f5f6fa;
+    color-scheme: dark;
+  }
+
+  .newsletter-form input:focus,
+  .newsletter-form textarea:focus {
+    border-color: #9eacd2;
+    outline-color: rgb(158 172 210 / 28%);
+  }
+
+  .newsletter-content .button-newsletter {
+    border-color: var(--coral);
+    background: var(--coral);
+    color: var(--yellow-ink);
+  }
+
+  .newsletter-notice {
+    border-color: #8ca3de;
+    background: #25334e;
+    color: #eef2ff;
+  }
+
+  .newsletter-notice-failed {
+    border-color: #e18b7e;
+    background: #3a282d;
+    color: #ffe8e2;
+  }
+
+  .newsletter-footer {
+    background: #101522;
+    color: #c2c9d6;
+  }
+
+  .newsletter-footer a {
+    color: #f0f2f8;
+  }
 }
 
 @media (max-width: 560px) {
@@ -206,6 +306,13 @@
 
   .newsletter-content h1 {
     font-size: 54px;
+  }
+
+  .newsletter-header .wordmark {
+    max-width: 35%;
+    padding: 7px 9px;
+    font-size: 9px;
+    letter-spacing: 0.3px;
   }
 
   .newsletter-footer {

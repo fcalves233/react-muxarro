@@ -9,8 +9,8 @@ function PresentationPage() {
   const t = copy[language]
 
   useEffect(() => {
-    document.title = `${t.presentationTitle} | ${t.projectName}`
-  }, [t.presentationTitle, t.projectName])
+    document.title = t.projectName
+  }, [t.projectName])
 
   return (
     <main className="presentation-page">
@@ -20,7 +20,6 @@ function PresentationPage() {
       </header>
       <section className="presentation-page-content">
         <p className="eyebrow">{t.presentationEyebrow}</p>
-        <h1>{t.presentationTitle}</h1>
         <p>{t.presentationPageIntro}</p>
         <a className="presentation-page-download" href={presentationDownloadUrl} target="_blank" rel="noopener noreferrer">
           {t.presentationDownload} <span aria-hidden="true">↓</span>

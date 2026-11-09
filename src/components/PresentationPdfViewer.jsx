@@ -170,7 +170,6 @@ function PresentationPdfViewer({ language }) {
       <div className="presentation-viewer-heading">
         <div>
           <p className="eyebrow">{t.presentationEyebrow}</p>
-          <h3>{t.presentationTitle}</h3>
         </div>
         <div className="presentation-viewer-links">
           <a href={presentationDownloadUrl} target="_blank" rel="noopener noreferrer">

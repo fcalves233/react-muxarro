@@ -50,5 +50,9 @@ function doGet(e) {
     return approveAdminAccess(token);
   }
 
+  if (action === "presentationPdf") {
+    return handlePresentationPdf(e);
+  }
+
   return HtmlService.createHtmlOutput("<h2>Invalid Request</h2>");
 }

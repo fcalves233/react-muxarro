@@ -6,6 +6,7 @@ import AuthPage from './pages/AuthPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import NewsletterBroadcastPage from './pages/NewsletterBroadcastPage.jsx'
 import NewsletterSubscribePage from './pages/NewsletterSubscribePage.jsx'
+import PresentationPage from './pages/PresentationPage.jsx'
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
         <Route path="/newsletter-broadcast" element={<ProtectedRoute requiredRole="admin"><NewsletterBroadcastPage /></ProtectedRoute>} />
         <Route path="/newsletter-subscribe" element={<NewsletterSubscribePage />} />
+        <Route path="/presentation" element={<PresentationPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </AuthProvider>

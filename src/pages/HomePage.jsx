@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import muxarroPlan from '../assets/muxarro-plano.jpg'
 import AdminBroadcastLink from '../components/AdminBroadcastLink.jsx'
+import PresentationPdfViewer from '../components/PresentationPdfViewer.jsx'
 import { copy } from '../i18n/copy.jsx'
 import '../App.css'
 
@@ -87,6 +88,7 @@ function HomePage() {
           <img src={muxarroPlan} alt={t.detailAlt} loading="lazy" />
           <span className="image-label">{t.imageCaption}</span>
         </div>
+        <PresentationPdfViewer language={language} />
       </section>
 
       <section className="action-section" id="action">

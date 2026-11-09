@@ -1,14 +1,14 @@
 ## TODO
+- auth management
+    - delete non admin users after 48 hours of registration if they're not granted admin by an admin
 
 - content:
-    - group should decide what the website text content is
-    - link to instagram
-    - view for the pdf presentation
+    - group should decide what the website text content is (current is generic place holder)
 
 - newsletter
-    - add a capthac on subscribe before sending POST
+    - add a captcha on subscribe before sending POST
 
-- figure out if there is a way to set up payment through the website using MB way and card numbers/transfers
+- figure out if there is a way to set up payment through the website using MB way and card numbers/transfers for free
     - stripe?
     - direct MB way integration?
         - again, do we need a backend for this?
@@ -31,6 +31,14 @@ Set `VITE_NEWSLETTER_SCRIPT_URL` to the deployed Apps Script web app URL ending 
 
 The `/newsletter-broadcast` page is publicly reachable. The documented GAS endpoint does not authenticate broadcast requests, so anyone with access to the page can trigger a mailing. Restrict broadcast access or add server-side authorization before using this flow for a production subscriber list; a client-side password is not access control.
 
+### Presentation PDF Viewer
+
+The home page loads the presentation PDF from Google Drive through the Apps Script `presentationPdf` action, then renders it with PDF.js. The request starts only when the viewer approaches the viewport and does not block the rest of the page. If it is still loading after 10 seconds, a link opens the `#/presentation` route, which provides the Google Drive preview as a fallback.
+
+Add `google_scripts/presentation.js` to the existing Apps Script project and update its `main.js` entry point. Deploy a new web app version with **Execute as: Me** and **Who has access: Anyone**. The account deploying the script needs access to the PDF. The project already reads `VITE_NEWSLETTER_SCRIPT_URL` for the newsletter/auth endpoint; configure it to this same deployment URL before building the site. Visitors do not need direct Drive access for the Apps Script PDF viewer. The endpoint itself is public and does not authenticate callers, so use it only for PDFs intended for public access. The separate Drive preview page does require the PDF to be shared as **Anyone with the link — Viewer**.
+
+The PDF is returned as Base64 JSONP so the browser can read the cross-origin Apps Script response without CORS headers. Each viewer load reads and encodes the complete PDF; an 8 MB PDF produces roughly 10.7 MB of Base64 data, so slow connections or Apps Script response limits may cause a failure. The Google Drive preview remains available as a fallback.
+
 ### API & Endpoint Design
 
 Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`), request routing relies on explicit action definitions and HTTP method separation based on client context:
@@ -40,6 +48,7 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 | **Subscribe** | `POST` | `{ "action": "subscribe", "email": "..." }` | Registers a new email address asynchronously. |
 | **Broadcast** | `POST` | `{ "action": "broadcast", "subject": "...", "body": "..." }` | Triggers a mass newsletter dispatch to active subscribers. |
 | **Unsubscribe** | `GET` | `?action=unsubscribe&token=<UUID>` | Validates token and updates subscriber status from email link clicks. |
+| **Presentation PDF** | `GET` | `?action=presentationPdf&callback=<JSONP callback>` | Returns the PDF as Base64 for the home-page PDF.js viewer. |
 
 ---
 

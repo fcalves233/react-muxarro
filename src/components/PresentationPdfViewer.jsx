@@ -179,7 +179,12 @@ function PresentationPdfViewer({ language }) {
       </div>
 
       {status === 'idle' && <p className="presentation-status">{t.presentationPreparing}</p>}
-      {status === 'loading' && <p className="presentation-status" role="status">{t.presentationLoading}</p>}
+      {status === 'loading' && (
+        <div className="presentation-status presentation-loading" role="status" aria-live="polite">
+          <span className="presentation-loading-spinner" aria-hidden="true" />
+          <span>{t.presentationLoading}</span>
+        </div>
+      )}
       {status === 'error' && (
         <p className="presentation-status" role="alert">
           {t.presentationError}

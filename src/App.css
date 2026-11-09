@@ -594,6 +594,34 @@ main {
   line-height: 1.6;
 }
 
+.presentation-loading {
+  min-height: 104px;
+  gap: 18px;
+  padding: 22px 26px;
+  border-left: 6px solid var(--coral);
+  border-radius: 6px;
+  background: var(--pine);
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.presentation-loading-spinner {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 4px solid rgb(255 253 246 / 28%);
+  border-top-color: var(--coral);
+  border-radius: 50%;
+  animation: presentation-spin 850ms linear infinite;
+}
+
+@keyframes presentation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .presentation-slow-message .button,
 .presentation-status .button {
   min-height: 40px;
@@ -699,6 +727,21 @@ main {
 .presentation-page-content .presentation-frame {
   height: min(78vh, 960px);
   min-height: 520px;
+}
+
+@media (max-width: 560px) {
+  .presentation-loading {
+    min-height: 92px;
+    gap: 14px;
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .presentation-loading-spinner {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
 }
 
 @keyframes content-arrive {

@@ -71,7 +71,8 @@ function PresentationPdfViewer({ language }) {
     if (!pdfData || !container) return undefined
 
     function updateWidth() {
-      setPageWidth(Math.max(0, Math.floor(container.clientWidth - 32)))
+      const pagePadding = window.matchMedia('(max-width: 560px)').matches ? 6 : 32
+      setPageWidth(Math.max(0, Math.floor(container.clientWidth - pagePadding)))
     }
 
     updateWidth()
@@ -202,11 +203,21 @@ function PresentationPdfViewer({ language }) {
       {pdfData && pdfComponents && (
         <div className="pdf-viewer" ref={pageContainerRef}>
           <div className="pdf-viewer-controls">
-            <button type="button" disabled={pageNumber <= 1} onClick={() => setPageNumber((page) => page - 1)}>
+            <button
+              type="button"
+              aria-label={t.presentationPrevious}
+              disabled={pageNumber <= 1}
+              onClick={() => setPageNumber((page) => page - 1)}
+            >
               {t.presentationPrevious}
             </button>
             <span>{t.presentationPage} {pageNumber} / {pageCount || '…'}</span>
-            <button type="button" disabled={pageNumber >= pageCount} onClick={() => setPageNumber((page) => page + 1)}>
+            <button
+              type="button"
+              aria-label={t.presentationNext}
+              disabled={pageNumber >= pageCount}
+              onClick={() => setPageNumber((page) => page + 1)}
+            >
               {t.presentationNext}
             </button>
           </div>

@@ -105,6 +105,58 @@ function requestAdminAccess(token) {
   }
 }
 
+function cleanupUsers(token) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    console.warn("[USER CLEANUP WARNING] Could not acquire cleanup lock.");
+    return responseJSON({ status: "error", message: "User cleanup is busy. Please try again." });
+  }
+
+  try {
+    if (!isAuthorizedAdmin(token)) {
+      console.warn("[USER CLEANUP FAILURE] Unauthorized cleanup request.");
+      return responseJSON({ status: "error", message: "Administrator authentication is required." });
+    }
+
+    const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
+    if (!usersSheet) {
+      console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
+      return responseJSON({ status: "error", message: "Database configuration error." });
+    }
+
+    const rows = usersSheet.getDataRange().getValues();
+    const gracePeriodCutoff = Date.now() - 24 * 60 * 60 * 1000;
+    let deletedCount = 0;
+    let preservedCount = 0;
+
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const role = String(rows[i][2]).trim().toLowerCase();
+      if (role === "admin") continue;
+
+      const sessionExpiresAt = Number(rows[i][4]);
+      if (Number.isFinite(sessionExpiresAt) && sessionExpiresAt > gracePeriodCutoff) {
+        preservedCount++;
+        continue;
+      }
+
+      usersSheet.deleteRow(i + 1);
+      deletedCount++;
+    }
+
+    console.info("[USER CLEANUP SUCCESS] Removed " + deletedCount + " non-admin accounts.");
+    return responseJSON({
+      status: "success",
+      deletedCount: deletedCount,
+      preservedCount: preservedCount
+    });
+  } catch (error) {
+    console.error("[USER CLEANUP ERROR] Could not remove non-admin users:", error.stack || error.toString());
+    return responseJSON({ status: "error", message: "Could not clean up users." });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function approveAdminAccess(token) {
   if (typeof token !== "string" || !token) {
     return HtmlService.createHtmlOutput("<h2>Invalid approval link</h2>");

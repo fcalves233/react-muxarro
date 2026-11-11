@@ -9,7 +9,10 @@ function AccountPage() {
   const [isRequestingAdmin, setIsRequestingAdmin] = useState(false)
   const [adminRequestStatus, setAdminRequestStatus] = useState('')
   const [adminRequestError, setAdminRequestError] = useState('')
-  const { user, logout, requestAdminAccess } = useAuth()
+  const [isCleaningUsers, setIsCleaningUsers] = useState(false)
+  const [cleanupStatus, setCleanupStatus] = useState('')
+  const [cleanupError, setCleanupError] = useState('')
+  const { user, logout, requestAdminAccess, cleanupUsers } = useAuth()
   const navigate = useNavigate()
   const page = copy[language].authPages
 
@@ -36,6 +39,29 @@ function AccountPage() {
       }
     } finally {
       setIsRequestingAdmin(false)
+    }
+  }
+
+  async function handleCleanupUsers() {
+    if (!window.confirm(page.cleanupConfirmation)) return
+
+    setIsCleaningUsers(true)
+    setCleanupStatus('')
+    setCleanupError('')
+
+    try {
+      const result = await cleanupUsers()
+      setCleanupStatus(page.cleanupComplete(result.deletedCount, result.preservedCount))
+    } catch (error) {
+      if (error.message === 'not-configured') {
+        setCleanupError(page.notConfigured)
+      } else if (error.message === 'session-expired') {
+        setCleanupError(page.sessionExpired)
+      } else {
+        setCleanupError(error.message)
+      }
+    } finally {
+      setIsCleaningUsers(false)
     }
   }
 
@@ -67,6 +93,20 @@ function AccountPage() {
           </button>
           {adminRequestStatus && <p className="newsletter-notice" role="status">{adminRequestStatus}</p>}
           {adminRequestError && <p className="newsletter-notice newsletter-notice-failed" role="alert">{adminRequestError}</p>}
+        </>
+      )}
+      {user.role.toLowerCase() === 'admin' && (
+        <>
+          <button
+            className="button button-newsletter newsletter-submit"
+            type="button"
+            onClick={handleCleanupUsers}
+            disabled={isCleaningUsers}
+          >
+            {isCleaningUsers ? page.sending : page.cleanupUsers}
+          </button>
+          {cleanupStatus && <p className="newsletter-notice" role="status">{cleanupStatus}</p>}
+          {cleanupError && <p className="newsletter-notice newsletter-notice-failed" role="alert">{cleanupError}</p>}
         </>
       )}
       <button className="button button-coral newsletter-submit" type="button" onClick={handleLogout}>

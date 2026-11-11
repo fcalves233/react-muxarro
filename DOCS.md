@@ -261,6 +261,8 @@ The account page only offers an admin-access request to users whose current acco
 
 GAS generates a separate approval token, stores the requester email and a 24-hour expiry in Script Properties under a key derived from the token's hash, and emails all admins an approval button (with a plain-text link as a fallback). The approval URL calls `doGet` with `action=approveAdmin` and the token. GAS hashes the supplied token to locate the stored request, acquires a script lock, checks that the request exists and has not expired, and changes the matching user's role in the `Users` sheet to `admin`. It then deletes the request property so the link cannot be used again. Invalid, expired, missing-user, and already-used links do not change any account role.
 
+Admins can also run user cleanup from the account page. The client sends `{ "action": "cleanupUsers", "token": "<session-token>" }`; GAS verifies the active admin session and removes non-admin rows from the `Users` sheet. Accounts with a session expiry later than 24 hours ago are preserved, including active sessions and sessions that expired within the last 24 hours. Admin accounts are never removed. Non-admin rows with a missing or invalid session expiry are removed.
+
 ```mermaid
 sequenceDiagram
     autonumber

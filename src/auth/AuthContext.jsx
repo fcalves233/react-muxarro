@@ -100,6 +100,32 @@ export function AuthProvider({ children }) {
     }
   }
 
+  async function cleanupUsers() {
+    if (!authApiUrl) throw new Error('not-configured')
+    if (!session?.token || session.expiresAt <= Date.now()) {
+      throw new Error('session-expired')
+    }
+
+    const response = await fetch(authApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'cleanupUsers', token: session.token }),
+    })
+
+    let result
+    try {
+      result = await response.json()
+    } catch (error) {
+      throw new Error('invalid-response', { cause: error })
+    }
+
+    if (!response.ok || result.status !== 'success') {
+      throw new Error(result.message || 'Could not clean up users.')
+    }
+
+    return result
+  }
+
   function logout() {
     localStorage.removeItem(SESSION_KEY)
     setSession(null)
@@ -114,6 +140,7 @@ export function AuthProvider({ children }) {
       login,
       signup,
       requestAdminAccess,
+      cleanupUsers,
       logout,
     }}>
       {children}

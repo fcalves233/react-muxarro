@@ -24,6 +24,8 @@ function doPost(e) {
         return handleSignup(data.email, data.password);
       case "requestAdminAccess":
         return requestAdminAccess(data.token);
+      case "cleanupUsers":
+        return cleanupUsers(data.token);
       case "subscribe":
         return handleSubscribe(data.email);
       case "broadcast":

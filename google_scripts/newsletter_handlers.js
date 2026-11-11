@@ -36,7 +36,7 @@ function handleUnsubscribe(token) {
   return HtmlService.createHtmlOutput("<p>Invalid or expired unsubscribe link.</p>");
 }
 
-function handleBroadcast(subject, bodyHtml, token) {
+function handleBroadcast(subject, bodyHtml, token, isTest) {
   if (!isAuthorizedAdmin(token)) {
     console.warn("[BROADCAST FAILURE] Unauthorized broadcast request.");
     return responseJSON({ status: "error", message: "Administrator authentication is required." });
@@ -56,7 +56,8 @@ function handleBroadcast(subject, bodyHtml, token) {
   props.setProperty("LAST_PROCESSED_ROW", "1");
 
   for (let i = 1; i < data.length; i++) {
-    const isSubscribed = data[i][1] === "Subscribed";
+    const testEnabled = data[i][5];
+    const isSubscribed = data[i][1] === "Subscribed" && (!isTest || testEnabled);
     sheet.getRange(i + 1, 4).setValue(isSubscribed);
   }
 

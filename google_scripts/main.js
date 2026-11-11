@@ -29,7 +29,7 @@ function doPost(e) {
       case "subscribe":
         return handleSubscribe(data.email);
       case "broadcast":
-        return handleBroadcast(data.subject, data.body, data.token);
+        return handleBroadcast(data.subject, data.body, data.token, data.isTest);
       default:
         console.warn("[WARNING] Unsupported action requested:", data.action);
         return responseJSON({ status: "error", message: "Invalid action" });

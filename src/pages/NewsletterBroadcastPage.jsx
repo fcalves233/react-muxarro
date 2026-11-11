@@ -14,7 +14,8 @@ function NewsletterBroadcastPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const wasSent = await submit({ action: 'broadcast', subject, body, token })
+    const isTest = /test/i.test(subject)
+    const wasSent = await submit({ action: 'broadcast', subject, body, token, isTest })
     if (wasSent) {
       setSubject('')
       setBody('')

@@ -46,7 +46,7 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 | Endpoint Action | HTTP Method | Payload / Params | Description |
 | :--- | :--- | :--- | :--- |
 | **Subscribe** | `POST` | `{ "action": "subscribe", "email": "..." }` | Registers a new email address asynchronously. |
-| **Broadcast** | `POST` | `{ "action": "broadcast", "subject": "...", "body": "..." }` | Triggers a mass newsletter dispatch to active subscribers. |
+| **Broadcast** | `POST` | `{ "action": "broadcast", "subject": "...", "body": "...", "isTest": false }` | Triggers a newsletter dispatch. The website sets `isTest` to `true` when the subject contains "test", case-insensitively. |
 | **Unsubscribe** | `GET` | `?action=unsubscribe&token=<UUID>` | Validates token and updates subscriber status from email link clicks. |
 | **Presentation PDF** | `GET` | `?action=presentationPdf&callback=<JSONP callback>` | Returns the PDF as Base64 for the home-page PDF.js viewer. |
 
@@ -61,7 +61,8 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 
 2. **Newsletter Dispatch Flow**:
    - Updates are composed in a Web App interface.
-   - Clicking **Broadcast** dispatches a `POST` payload containing the subject and HTML body to GAS.
+   - Clicking **Broadcast** dispatches a `POST` payload containing the subject and HTML body to GAS. The website automatically sets `isTest: true` if the subject contains "test" in any capitalization (for example, "Test Newsletter").
+   - For a test broadcast (`isTest: true`), only subscribed rows with the **TestEnabled** flag enabled are eligible. Without a test subject, the broadcast goes to all subscribed rows.
    - GAS iterates through rows where `Status === "Subscribed"`, appends a dynamic unsubscribe link (`?action=unsubscribe&token=<UUID>`), and dispatches the email via `GmailApp`.
 
 3. **Unsubscribe Processing**:

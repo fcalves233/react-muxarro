@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import muxarroPlan from '../assets/muxarro-plano.jpg'
 import AdminBroadcastLink from '../components/AdminBroadcastLink.jsx'
 import PresentationPdfViewer from '../components/PresentationPdfViewer.jsx'
 import { copy } from '../i18n/copy.jsx'
@@ -73,20 +72,18 @@ function HomePage() {
         <span className="intro-mark" aria-hidden="true">✳</span>
       </section>
 
-      <section className="why-section" id="why">
-        <div className="section-index"><span>01</span><span className="index-line" /></div>
-        <div className="why-heading">
-          <p className="eyebrow">{t.landscapeEyebrow}</p>
-          <h2>{t.whyTitle}</h2>
-        </div>
-        <div className="why-copy">
-          <p className="why-lede">{t.whyLead}</p>
-          <p>{t.whyCopy}</p>
-          <a className="text-link" href="#action">{t.protectLink} <span aria-hidden="true">↗</span></a>
-        </div>
-        <div className="landscape-detail">
-          <img src={muxarroPlan} alt={t.detailAlt} loading="lazy" />
-          <span className="image-label">{t.imageCaption}</span>
+      <section className="why-section summary-section" id="why" aria-label={t.summaryLabel}>
+        <div className="summary-grid">
+          {t.summaryCards.map((card) => (
+            <article className="summary-card" key={card.id}>
+              <h3 className={`card-headline${card.large ? ' card-headline--xl' : ''}`}>{card.headline}</h3>
+              {card.items && (
+                <ul className="card-list">
+                  {card.items.map((item, index) => <li key={index}>{item}</li>)}
+                </ul>
+              )}
+            </article>
+          ))}
         </div>
         <PresentationPdfViewer language={language} />
       </section>

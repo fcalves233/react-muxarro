@@ -17,13 +17,44 @@ export const copy = {
     sideNote: 'LAND · LIFE · LEGACY',
     introLabel: 'Campaign statement',
     intro: <>Some things are worth more <span>left as they are.</span></>,
-    landscapeEyebrow: 'The hotel proposal',
-    whyTitle: <>This is what<br />they want to <em>build.</em></>,
-    whyLead: 'This is the plan for the luxury hotel proposed for Muxarro.',
-    whyCopy: 'The drawing shows the hotel proposal. Its impact on the surrounding countryside, nearby villages and the character of Muxarro deserves careful scrutiny.',
-    protectLink: 'Help protect Muxarro',
-    detailAlt: 'Plan for the luxury hotel proposed for Muxarro',
-    imageCaption: 'The hotel proposed for this land.',
+    summaryLabel: 'Project summary',
+    summaryCards: [
+      {
+        id: 'scale',
+        headline: <>A luxury resort for more than <span className="highlight">1,500</span> people a day, in a village of just over <span className="highlight">4,300</span> inhabitants.</>,
+      },
+      {
+        id: 'proposal',
+        headline: 'What is at stake?',
+        items: [
+          <><span className="highlight">79 hectares</span> of land</>,
+          <><span className="highlight">58,041 m²</span> of construction</>,
+          <><span className="highlight">1,432</span> tourist beds</>,
+        ],
+      },
+      {
+        id: 'risks',
+        headline: 'The biggest risks',
+        items: [
+          <>Lack of <span className="highlight">impact studies</span></>,
+          <>Protection of the <span className="highlight">ecological corridor</span></>,
+        ],
+      },
+      {
+        id: 'infrastructure',
+        headline: <>Greater pressure on <span className="highlight">infrastructure</span></>,
+        items: ['Waste collection and disposal', 'Water treatment', 'Parking and traffic'],
+      },
+      {
+        id: 'not-isolated',
+        headline: 'This is not an isolated case.',
+        large: true,
+      },
+      {
+        id: 'more-information',
+        headline: 'Resorts are plenty, Muxarro is unique.',
+      },
+    ],
     presentationEyebrow: 'Learn about the proposal',
     presentationDownload: 'Download PDF',
     presentationPreparing: 'The PDF will load when you reach this section.',
@@ -140,13 +171,44 @@ export const copy = {
     sideNote: 'TERRA · VIDA · FUTURO',
     introLabel: 'Mensagem da campanha',
     intro: <>Preservar a natureza <span>é investir num futuro sustentável</span>.</>,
-    landscapeEyebrow: 'O projeto do hotel',
-    whyTitle: <>O que<br />querem construir.</>,
-    whyLead: 'Esta é a planta do hotel de luxo proposto para Muxarro.',
-    whyCopy: 'O desenho mostra a proposta para o hotel. O impacto na paisagem envolvente, nas aldeias próximas e na identidade do Muxarro merece ser analisado com atenção.',
-    protectLink: 'Ajude a proteger Muxarro',
-    detailAlt: 'Planta do hotel de luxo proposto para Muxarro',
-    imageCaption: 'O hotel proposto para este terreno.',
+    summaryLabel: 'Resumo do projecto',
+    summaryCards: [
+      {
+        id: 'scale',
+        headline: <>Um resort de luxo, para mais de <span className="highlight">1500</span> pessoas por dia, numa localidade com pouco mais de <span className="highlight">4300</span> habitantes.</>,
+      },
+      {
+        id: 'proposal',
+        headline: 'O que está em causa?',
+        items: [
+          <><span className="highlight">79 hectares</span> de terreno</>,
+          <><span className="highlight">58.041 m2</span> de construção</>,
+          <><span className="highlight">1.432</span> camas turísticas</>,
+        ],
+      },
+      {
+        id: 'risks',
+        headline: 'Os maiores riscos',
+        items: [
+          <>Ausência <span className="highlight">de estudos de impacto</span></>,
+          <>Preservação do <span className="highlight">corredor ecológico</span></>,
+        ],
+      },
+      {
+        id: 'infrastructure',
+        headline: <>Maior pressão nas <span className="highlight">infraestruturas</span></>,
+        items: ['Recolha de lixo e resíduos', 'Tratamento de águas', 'Estacionamento e trânsito'],
+      },
+      {
+        id: 'not-isolated',
+        headline: 'Este não é um caso isolado.',
+        large: true,
+      },
+      {
+        id: 'more-information',
+        headline: 'Resorts há muitos, Muxarro só há um.',
+      },
+    ],
     presentationEyebrow: 'Leia sobre a proposta',
     presentationDownload: 'Descarregar PDF',
     presentationPreparing: 'O PDF será carregado quando chegar a esta secção.',

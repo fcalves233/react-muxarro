@@ -11,12 +11,12 @@ export const copy = {
     headerAction: 'Stand with the land',
     heroEyebrow: 'A place worth protecting',
     heroTitle: <>Keep<br />Muxarro <em>wild.</em></>,
-    heroCopy: 'A rural landscape is not an empty space waiting to be built on. Stand with us to protect Muxarro from a proposed luxury hotel.',
+    heroCopy: 'Promoted as rural turism, proposed as a development program, sold as a luxury experience 5 minutes from the beach. Could that be what our region needs?',
     discover: 'Discover what’s at stake',
     landCaption: 'THE LAND IS OURS TO CARE FOR',
     sideNote: 'LAND · LIFE · LEGACY',
     introLabel: 'Campaign statement',
-    intro: <>Some things are worth more <span>left as they are.</span></>,
+    intro: <>Preserving nature <span>is investing in a sustainable future.</span></>,
     summaryLabel: 'Project summary',
     summaryCards: [
       {

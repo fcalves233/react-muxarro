@@ -37,7 +37,8 @@ function HomePage() {
     <main>
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label={t.homeLabel}>
-          <span>{t.projectName}<span className="wordmark-period">.</span></span>
+          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
+          <span style={{ paddingLeft: '10px' }}>{t.projectName}<span className="wordmark-period">.</span></span>
         </a>
         <nav aria-label={t.navigationLabel}>
           <a href="#why">{t.whyNav}</a>
@@ -115,7 +116,9 @@ function HomePage() {
       </section>
 
       <footer className="site-footer">
-        <a className="wordmark footer-mark" href="#home"><span>{t.projectName}<span className="wordmark-period">.</span></span></a>
+        <a className="wordmark footer-mark" href="#home" aria-label={t.homeLabel}>
+          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
+        </a>
         <p>{t.footerTagline}</p>
         <Link className="account-login-link" to="/login">{t.accountLogin}</Link>
         <a href="#home">{t.backToTop} ↑</a>

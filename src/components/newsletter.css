@@ -49,6 +49,21 @@
   line-height: 1.1;
 }
 
+.newsletter-header .wordmark {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.newsletter-header .wordmark-logo {
+  width: 58px;
+  height: 58px;
+  display: block;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
 .newsletter-content {
   width: min(680px, calc(100% - 48px));
   margin: 0 auto;
@@ -313,6 +328,16 @@
     padding: 7px 9px;
     font-size: 9px;
     letter-spacing: 0.3px;
+  }
+
+  .newsletter-header .wordmark {
+    max-width: none;
+    padding: 0;
+  }
+
+  .newsletter-header .wordmark-logo {
+    width: 46px;
+    height: 46px;
   }
 
   .newsletter-footer {

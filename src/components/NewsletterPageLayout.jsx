@@ -17,7 +17,8 @@ function NewsletterPageLayout({ language, setLanguage, title, description, eyebr
     <main className="newsletter-page">
       <header className="newsletter-header">
         <Link className="wordmark" to="/" aria-label={t.homeLabel}>
-          <span>{t.projectName}<span className="wordmark-period">.</span></span>
+          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
+          <span style={{ paddingLeft: '10px' }}>{t.projectName}<span className="wordmark-period">.</span></span>
         </Link>
         <div className="header-tools">
           <AdminBroadcastLink language={language} />

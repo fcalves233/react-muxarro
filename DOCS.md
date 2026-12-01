@@ -1,9 +1,7 @@
 ## TODO
-- auth management
-    - delete non admin users after 48 hours of registration if they're not granted admin by an admin
 
 - content:
-    - group should decide what the website text content is (current is generic place holder)
+    - integrate the letter and e-signatures
 
 - newsletter
     - add a captcha on subscribe before sending POST
@@ -13,6 +11,7 @@
     - direct MB way integration?
         - again, do we need a backend for this?
     - maybe just a "referencia de pagamento" page
+
 
 ## Page Guides
 

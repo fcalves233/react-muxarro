@@ -15,7 +15,10 @@ function PresentationPage() {
   return (
     <main className="presentation-page">
       <header className="presentation-page-header">
-        <Link className="wordmark" to="/">{t.projectName}<span className="wordmark-period">.</span></Link>
+        <Link className="wordmark" to="/" aria-label={t.homeLabel}>
+          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
+          <span style={{ paddingLeft: '10px' }}>{t.projectName}<span className="wordmark-period">.</span></span>
+        </Link>
         <Link className="presentation-back-link" to="/">← {t.presentationBack}</Link>
       </header>
       <section className="presentation-page-content">

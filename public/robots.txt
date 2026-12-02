@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://juntospelomuxarro.github.io/muxarro-live/sitemap.xml

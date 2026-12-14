@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import AdminBroadcastLink from '../components/AdminBroadcastLink.jsx'
-import PresentationPdfViewer from '../components/PresentationPdfViewer.jsx'
+import Countdown from '../components/Countdown.jsx'
+import { HeaderTools, SiteHeader, logoSrc } from '../components/SiteChrome.jsx'
+import { eventMapUrl, instagramUrl, voteDate } from '../campaign.js'
 import { copy } from '../i18n/copy.jsx'
-import '../App.css'
 
 function HomePage() {
   const [language, setLanguage] = useState('pt')
@@ -34,92 +34,99 @@ function HomePage() {
   }
 
   return (
-    <main>
-      <header className="site-header">
-        <a className="wordmark" href="#home" aria-label={t.homeLabel}>
-          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
-          <span style={{ paddingLeft: '10px' }}>{t.projectName}<span className="wordmark-period">.</span></span>
-        </a>
+    <main className="home-page" id="home">
+      <SiteHeader language={language} homeHref="#home">
         <nav aria-label={t.navigationLabel}>
           <a href="#why">{t.whyNav}</a>
           <a href="#action">{t.actionNav}</a>
         </nav>
-        <div className="header-tools">
-          <AdminBroadcastLink language={language} />
-          <div className="language-switch" role="group" aria-label={t.languageLabel}>
-            <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
-            <button type="button" aria-pressed={language === 'pt'} onClick={() => setLanguage('pt')}>PT</button>
+        <HeaderTools language={language} setLanguage={setLanguage}>
+          <Link className="header-link" to="/learn-more">{t.learnMore}</Link>
+        </HeaderTools>
+      </SiteHeader>
+
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-message">
+          <p className="hero-brand">{t.heroBrand}</p>
+          <div>
+            <h1 id="hero-title">{t.heroTitle}<small>{t.heroPlace}</small></h1>
+            <p className="hero-lead">{t.heroLead}</p>
           </div>
-          <a className="header-cta" href="#action">{t.headerAction} <span aria-hidden="true">↗</span></a>
         </div>
-      </header>
 
-      <section className="hero" id="home" aria-labelledby="hero-title">
-        <div className="hero-content">
-          <p className="eyebrow hero-eyebrow"><span /> {t.heroEyebrow}</p>
-          <h1 id="hero-title">{t.heroTitle}</h1>
-          <p className="hero-copy">{t.heroCopy}</p>
-          <a className="button button-light" href="#why">{t.discover} <span aria-hidden="true">↓</span></a>
+        <div className="hero-event">
+          <Countdown target={voteDate} label={t.countdownLabel} units={t.countdownUnits}>
+            <p className="hero-event-label">{t.voteLabel}</p>
+          </Countdown>
+          <div className="ticket">
+            <div className="ticket-day">{t.eventDay}</div>
+            <div className="ticket-time">{t.eventTime}</div>
+            <hr />
+            <div className="ticket-place">{t.eventPlace}</div>
+            <div className="ticket-why">{t.eventWhy}</div>
+          </div>
+          <a className="hero-go" href={eventMapUrl} target="_blank" rel="noopener noreferrer">
+            {t.eventCta} <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <div className="hero-caption"><span>01 / 03</span><span>{t.landCaption}</span></div>
-        <div className="hero-side-note">{t.sideNote}</div>
-        <svg className="hero-wave" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 24 C15 8 30 8 45 24 S75 40 90 24 S120 8 135 24 S165 40 180 24 S210 8 225 24 S255 40 270 24 S285 8 300 24" />
-        </svg>
       </section>
 
-      <section className="intro-band" aria-label={t.introLabel}>
-        <p>{t.intro}</p>
-        <span className="intro-mark" aria-hidden="true">✳</span>
-      </section>
+      <div className="wrap case-section" id="why">
+        <header className="case-top">
+          <img src={logoSrc} alt={t.projectName} />
+          <p>{t.placeLine}</p>
+        </header>
 
-      <section className="why-section summary-section" id="why" aria-label={t.summaryLabel}>
-        <div className="summary-grid">
-          {t.summaryCards.map((card) => (
-            <article className="summary-card" key={card.id}>
-              <h3 className={`card-headline${card.large ? ' card-headline--xl' : ''}`}>{card.headline}</h3>
-              {card.items && (
-                <ul className="card-list">
-                  {card.items.map((item, index) => <li key={index}>{item}</li>)}
-                </ul>
-              )}
+        <section className="manifesto" aria-label={t.stamp}>
+          <div>
+            <p className="stamp"><i aria-hidden="true">STOP</i> {t.stamp}</p>
+            <h2>{t.manifestoTitle}</h2>
+          </div>
+          <aside>
+            {t.manifestoCopy.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          </aside>
+        </section>
+
+        <section className="arguments" aria-label={t.argumentsLabel}>
+          {t.arguments.map((argument, index) => (
+            <article className="argument" key={argument.id}>
+              <span className="argument-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{argument.title}</h3>
+              <p>{argument.text}</p>
             </article>
           ))}
-        </div>
-        <PresentationPdfViewer language={language} />
-      </section>
+        </section>
 
-      <section className="action-section" id="action">
-        <div className="action-topline"><span>{t.actionTopline}</span><span>{t.actionLocation}</span></div>
-        <div className="action-content">
-          <p className="eyebrow">{t.actionEyebrow}</p>
-          <h2>{t.actionTitle}</h2>
-          <p>{t.actionCopy}</p>
-          <div className="action-buttons">
+        <ul className="facts" aria-label={t.factsLabel}>
+          {t.facts.map((fact) => (
+            <li key={fact.id}><b>{fact.value}</b><span>{fact.label}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <section className="share-section" id="action" aria-labelledby="share-title">
+        <div className="wrap">
+          <h2 id="share-title">{t.shareHeading}</h2>
+          <p>{t.shareCopy}</p>
+          <div className="share-buttons">
             <button className="button button-coral" type="button" onClick={shareCampaign}>
-              <span aria-hidden="true">↗</span> {copied ? t.copied : t.share}
+              {copied ? t.copied : t.share}
             </button>
-            <Link className="button button-newsletter" to="/newsletter-subscribe">
-              <span aria-hidden="true">↗</span> {t.newsletter}
-            </Link>
-            <a
-              className="button button-newsletter"
-              href="https://www.instagram.com/juntospelomuxarro?xtok=MTNpM3VzMTZtdjliYg%3D%3D&utm_source=qr"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span aria-hidden="true">↗</span> {t.instagram}
+            <Link className="button button-newsletter" to="/newsletter-subscribe">{t.newsletter}</Link>
+            <a className="button button-newsletter" href={instagramUrl} target="_blank" rel="noopener noreferrer">
+              {t.instagram}
             </a>
           </div>
+          <p className="share-tags">{t.shareTags}</p>
         </div>
-        <div className="action-aside"><span className="aside-star" aria-hidden="true">✳</span><span>{t.aside}</span></div>
       </section>
 
       <footer className="site-footer">
-        <a className="wordmark footer-mark" href="#home" aria-label={t.homeLabel}>
-          <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}logo02_muxarro.png`} alt="" />
+        <a className="footer-mark" href="#home" aria-label={t.homeLabel}>
+          <img className="wordmark-logo" src={logoSrc} alt="" />
         </a>
         <p>{t.footerTagline}</p>
+        <Link to="/learn-more">{t.learnMore}</Link>
         <Link className="account-login-link" to="/login">{t.accountLogin}</Link>
         <a href="#home">{t.backToTop} ↑</a>
       </footer>

@@ -1,29 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
 
+/*
+ * Campaign palette, shared by every page.
+ * Red and yellow are fixed accents; paper/ink/line/surface swap in dark mode.
+ */
 :root {
   color-scheme: light dark;
-  --pine: #203b32;
-  --paper: #f7f5ed;
-  --moss: #77845e;
-  --coral: #e58b71;
-  --ink-soft: #555b50;
-  --serif: 'Newsreader', Georgia, serif;
-  --sans: 'DM Sans', 'Segoe UI', sans-serif;
 
-  color: var(--pine);
+  --red: #e3242b;
+  --red-strong: #c41d23;
+  --yellow: #f2cd4b;
+  --black: #0f0f0f;
+  --white: #fff;
+  --night: #2c2a26; /* header, footer, event panel: soft charcoal in light mode */
+
+  --paper: #f3eee3;
+  --ink: #141414;
+  --ink-soft: #4a4740;
+  --line: #14141422;
+  --surface: #fffdf8;
+  --surface-border: #14141433;
+  --share-bg: #2c2a26;
+  --highlight: #e3242b40;
+
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --ui: 'Oswald', 'Arial Narrow', sans-serif;
+  --body: 'Source Serif 4', Georgia, serif;
+
+  color: var(--ink);
   background: var(--paper);
-  font-family: var(--sans);
+  font-family: var(--body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    color: #e8ebf3;
-    background: #171b26;
+    --paper: #1f1e1b;
+    --ink: #f1ece1;
+    --ink-soft: #c9c3b6;
+    --line: #ffffff24;
+    --surface: #2a2926;
+    --surface-border: #ffffff33;
+    --night: #0f0f0f;
+    --share-bg: #0a0a0a;
+    --highlight: #e3242b80;
   }
 }
 
@@ -48,11 +71,11 @@ a {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--yellow);
   outline-offset: 4px;
 }
 
 ::selection {
-  color: var(--pine);
-  background: #e9b19e;
+  color: var(--white);
+  background: var(--red);
 }

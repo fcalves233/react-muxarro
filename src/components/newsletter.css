@@ -1,99 +1,64 @@
+/*
+ * Newsletter, sign-in, sign-up and account pages.
+ * Same palette as the campaign page, but calmer: paper and ink,
+ * with red kept for the primary button and small accents.
+ */
+
 .newsletter-page {
-  --pine: #2046ad;
-  --yellow-ink: #142d66;
-  --paper: #fffdf6;
-  --moss: #2046ad;
-  --coral: #ffd12f;
-  --ink-soft: #3b4c78;
-  --serif: 'DM Sans', 'Segoe UI', sans-serif;
-  --sans: 'DM Sans', 'Segoe UI', sans-serif;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  color: var(--pine);
+  color: var(--ink);
 }
 
 .newsletter-header {
-  min-height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 6.2%;
-  background: var(--pine);
-  color: var(--paper);
-}
-
-.newsletter-header .header-tools {
-  gap: 20px;
+  position: static;
 }
 
 .newsletter-home-link {
-  color: inherit;
-  font-size: 12px;
+  color: #ddd;
+  font-family: var(--ui);
+  font-size: 14px;
+  letter-spacing: 1.5px;
   text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.newsletter-home-link:hover {
+  color: var(--white);
 }
 
 .newsletter-home-link span {
-  margin-left: 8px;
-  color: var(--coral);
-}
-
-.newsletter-header .wordmark {
-  max-width: 33%;
-  padding: 9px 16px;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 1px;
-  line-height: 1.1;
-}
-
-.newsletter-header .wordmark {
-  max-width: none;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-}
-
-.newsletter-header .wordmark-logo {
-  width: 58px;
-  height: 58px;
-  display: block;
-  object-fit: contain;
-  border-radius: 50%;
+  margin-left: 6px;
 }
 
 .newsletter-content {
   width: min(680px, calc(100% - 48px));
+  flex: 1;
   margin: 0 auto;
   padding: 86px 0 96px;
-  flex: 1;
   animation: content-arrive 650ms ease-out both;
 }
 
 .newsletter-content h1 {
   max-width: 600px;
-  margin: 20px 0 16px;
-  color: var(--pine);
-  font-family: 'Barlow Condensed', Impact, sans-serif;
-  font-size: clamp(58px, 8vw, 82px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(56px, 8vw, 84px);
+  font-weight: 400;
+  line-height: 0.95;
   text-transform: uppercase;
-}
-
-.newsletter-content > .eyebrow {
-  color: var(--pine);
 }
 
 .newsletter-intro {
   max-width: 510px;
   margin: 0 0 38px;
   color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 19px;
+  line-height: 1.6;
 }
 
 .newsletter-form {
@@ -103,25 +68,28 @@
 
 .newsletter-form label {
   margin-top: 8px;
-  color: var(--pine);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .newsletter-form input,
 .newsletter-form textarea {
   width: 100%;
   padding: 13px 14px;
-  border: 1px solid #9ba9cb;
-  border-radius: 4px;
-  background: #fff;
-  color: var(--pine);
+  border: 1px solid var(--surface-border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .newsletter-form input {
-  min-height: 48px;
+  min-height: 50px;
 }
 
 .newsletter-form textarea {
@@ -132,31 +100,30 @@
 
 .newsletter-form input:focus,
 .newsletter-form textarea:focus {
-  border-color: var(--pine);
-  outline: 2px solid rgb(32 70 173 / 20%);
+  border-color: var(--ink);
+  outline: 2px solid var(--yellow);
   outline-offset: 1px;
 }
 
 .newsletter-field-note {
   margin: 0 0 8px;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .newsletter-notice {
   margin: 10px 0 2px;
   padding: 12px 14px;
-  border-left: 3px solid var(--pine);
-  background: #e6ecfa;
-  color: var(--pine);
-  font-size: 12px;
+  border-left: 4px solid var(--yellow);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
   line-height: 1.6;
 }
 
 .newsletter-notice-failed {
-  border-color: #b34b36;
-  background: #f6e8e2;
+  border-color: var(--red);
 }
 
 .newsletter-submit {
@@ -167,30 +134,20 @@
 .newsletter-submit:disabled {
   cursor: not-allowed;
   opacity: 0.55;
-  transform: none;
-}
-
-.newsletter-content .button-newsletter {
-  border-color: var(--coral);
-  background: var(--coral);
-  color: var(--yellow-ink);
-}
-
-.newsletter-content .button-newsletter:hover {
-  border-color: #ffe16b;
-  background: #ffe16b;
-  color: var(--yellow-ink);
 }
 
 .auth-switch {
   margin: 24px 0 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .auth-switch a {
-  color: var(--pine);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .account-details {
@@ -202,17 +159,22 @@
 .account-details div {
   display: grid;
   gap: 5px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
 
 .account-details dt {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-family: var(--ui);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .account-details dd {
   margin: 0;
-  color: var(--pine);
-  font-size: 15px;
+  color: var(--ink);
+  font-size: 18px;
   overflow-wrap: anywhere;
 }
 
@@ -221,97 +183,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 6.2%;
-  background: #17398f;
-  color: rgb(255 255 255 / 78%);
-  font-size: 11px;
+  padding: 22px 28px;
+  border-top: 1px solid #ffffff1f;
+  background: var(--night);
+  color: var(--white);
+  font-family: var(--ui);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .newsletter-footer a {
-  color: var(--paper);
+  color: #bbb;
   text-decoration: none;
 }
 
 .newsletter-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .newsletter-page {
-    background: #171b26;
-    color: #e8ebf3;
-  }
-
-  .newsletter-content h1,
-  .newsletter-content > .eyebrow,
-  .newsletter-form label,
-  .account-details dd,
-  .auth-switch a {
-    color: #e8ebf3;
-  }
-
-  .newsletter-intro,
-  .newsletter-field-note,
-  .auth-switch,
-  .account-details dt {
-    color: #c2c9d6;
-  }
-
-  .newsletter-form input,
-  .newsletter-form textarea {
-    border-color: #59647a;
-    background: #222a3a;
-    color: #f5f6fa;
-    color-scheme: dark;
-  }
-
-  .newsletter-form input:focus,
-  .newsletter-form textarea:focus {
-    border-color: #9eacd2;
-    outline-color: rgb(158 172 210 / 28%);
-  }
-
-  .newsletter-content .button-newsletter {
-    border-color: var(--coral);
-    background: var(--coral);
-    color: var(--yellow-ink);
-  }
-
-  .newsletter-notice {
-    border-color: #8ca3de;
-    background: #25334e;
-    color: #eef2ff;
-  }
-
-  .newsletter-notice-failed {
-    border-color: #e18b7e;
-    background: #3a282d;
-    color: #ffe8e2;
-  }
-
-  .newsletter-footer {
-    background: #101522;
-    color: #c2c9d6;
-  }
-
-  .newsletter-footer a {
-    color: #f0f2f8;
-  }
+  color: var(--white);
 }
 
 @media (max-width: 560px) {
-  .newsletter-header {
-    min-height: 68px;
-    padding: 0 20px;
-  }
-
-  .newsletter-header .header-tools {
-    gap: 12px;
-  }
-
   .newsletter-home-link {
-    font-size: 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
   }
 
   .newsletter-content {
@@ -320,24 +214,7 @@
   }
 
   .newsletter-content h1 {
-    font-size: 54px;
-  }
-
-  .newsletter-header .wordmark {
-    max-width: 35%;
-    padding: 7px 9px;
-    font-size: 9px;
-    letter-spacing: 0.3px;
-  }
-
-  .newsletter-header .wordmark {
-    max-width: none;
-    padding: 0;
-  }
-
-  .newsletter-header .wordmark-logo {
-    width: 46px;
-    height: 46px;
+    font-size: 52px;
   }
 
   .newsletter-footer {

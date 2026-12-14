@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronda 3 · Opção F — Stop Megaresort Santo Isidoro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Ubuntu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Round 3: hero from C, the full cream middle section from B (header, manifesto, 01-03, facts), share on dark ink. */
+  :root { --red: #e3242b; --yellow: #f2cd4b; --black: #0f0f0f; --ink: #141414; --paper: #f3eee3; --line: #14141422; --white: #fff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Source Serif 4', Georgia, serif; line-height: 1.5; }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- HERO (C) ---------- */
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 100vh; font-family: 'Oswald', sans-serif; color: var(--white); line-height: 1.35; }
+  .hero-left { background: var(--red); padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .hero-left::before { content: 'STOP'; position: absolute; right: -60px; bottom: -70px; font-family: 'Anton'; font-size: 360px; line-height: 1; color: #ffffff14; }
+  .brand { display: flex; align-items: center; gap: 14px; font-family: 'Ubuntu'; font-weight: 700; font-size: 18px; }
+  .brand img { width: 64px; height: 64px; border-radius: 50%; background: #fff; object-fit: contain; }
+  .hero h1 { font-family: 'Anton'; font-weight: 400; font-size: clamp(60px, 8vw, 124px); line-height: .9; text-transform: uppercase; margin-top: 40px; position: relative; }
+  .hero h1 small { display: block; font-size: .42em; letter-spacing: 3px; margin-top: 12px; }
+  .hero-left .lead { font-size: 24px; max-width: 560px; margin-top: 28px; position: relative; }
+  .hero-left .lead b { background: var(--white); color: var(--red); padding: 0 6px; }
+
+  .hero-right { background: var(--black); padding: 48px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .label { text-transform: uppercase; letter-spacing: 3px; font-size: 14px; color: var(--yellow); font-weight: 600; }
+  .countdown { display: flex; gap: 10px; }
+  .countdown div { flex: 1; background: #1c1c1c; border-bottom: 4px solid var(--yellow); padding: 16px 8px; text-align: center; }
+  .countdown b { font-family: 'Anton'; font-weight: 400; font-size: 54px; display: block; line-height: 1; }
+  .countdown span { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #aaa; }
+  .ticket { background: var(--yellow); color: var(--black); padding: 28px; position: relative; }
+  .ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; background: var(--black); transform: translateY(-50%); }
+  .ticket::before { left: -14px; } .ticket::after { right: -14px; }
+  .ticket .day { font-family: 'Anton'; font-size: 56px; line-height: 1; text-transform: uppercase; }
+  .ticket .time { font-size: 28px; font-weight: 700; }
+  .ticket hr { border: 0; border-top: 2px dashed #0f0f0f66; margin: 18px 0; }
+  .ticket .place { font-size: 22px; font-weight: 600; }
+  .ticket .why { font-size: 17px; margin-top: 6px; }
+  .go { display: block; text-align: center; background: var(--white); color: var(--black); text-decoration: none; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; padding: 16px; }
+
+  /* ---------- ARGUMENTS (B) ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; border-bottom: 2px solid var(--ink); }
+  .top img { height: 74px; }
+  .top p { font-family: 'Oswald'; text-transform: uppercase; letter-spacing: 2px; font-size: 14px; text-align: right; }
+  .manifesto { padding: 64px 0 40px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: end; border-bottom: 2px solid var(--ink); }
+  .manifesto h2 { font-family: 'Anton'; font-weight: 400; font-size: clamp(56px, 8.6vw, 128px); line-height: .92; text-transform: uppercase; }
+  .manifesto h2 .num { color: var(--red); display: block; font-size: 1.45em; line-height: .85; }
+  .stamp { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 22px; font-family: 'Oswald'; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; }
+  .stamp i { width: 42px; height: 42px; background: var(--red); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11px; letter-spacing: 0;
+             clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+  .manifesto aside { font-size: 21px; padding-bottom: 10px; }
+  .manifesto aside p + p { margin-top: 14px; }
+  .manifesto aside strong { background: linear-gradient(transparent 60%, #e3242b40 60%); }
+  .middle { padding-bottom: 90px; }
+  .args { padding: 10px 0 10px; }
+  .arg { display: grid; grid-template-columns: 110px 1fr 1.3fr; gap: 28px; padding: 34px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .arg .n { font-family: 'Anton'; font-size: 64px; color: var(--red); line-height: 1; }
+  .arg h3 { font-family: 'Anton'; font-weight: 400; font-size: clamp(36px, 4.4vw, 56px); text-transform: uppercase; line-height: 1; }
+  .arg p { font-size: 21px; }
+  .arg p b { font-weight: 600; }
+  .facts { margin: 60px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid var(--ink); }
+  .facts div { padding: 24px; border-right: 2px solid var(--ink); }
+  .facts div:last-child { border: 0; }
+  .facts b { font-family: 'Anton'; font-weight: 400; font-size: clamp(32px, 4vw, 52px); display: block; line-height: 1.05; }
+  .facts span { font-family: 'Oswald'; text-transform: uppercase; letter-spacing: 1.5px; font-size: 14px; }
+
+  /* ---------- SHARE (B) ---------- */
+  /* share on dark background so it reads as a new section */
+  .share { background: var(--ink); color: var(--white); padding: 90px 0; text-align: center; }
+  .share h2 { font-family: 'Anton'; font-weight: 400; font-size: clamp(40px, 5vw, 64px); text-transform: uppercase; }
+  .share p { font-size: 20px; margin-top: 8px; color: #e9e4d8; }
+  .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .links a { font-family: 'Oswald'; font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; color: var(--white); border: 2px solid var(--white); padding: 12px 24px; }
+  .links a.main { background: var(--red); border-color: var(--red); color: #fff; }
+  .tags { font-family: 'Oswald'; color: #999; margin-top: 30px; letter-spacing: 1px; }
+  footer { background: var(--ink); color: #bbb; border-top: 1px solid #ffffff22; padding: 26px 0; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'Oswald'; text-transform: uppercase; letter-spacing: 2px; font-size: 14px; }
+  footer img { width: 52px; height: 52px; border-radius: 50%; background: #fff; object-fit: contain; }
+
+  @media (max-width: 880px) {
+    .hero, .manifesto { grid-template-columns: 1fr; }
+    .hero-left, .hero-right { padding: 36px 24px; }
+    .arg { grid-template-columns: 1fr; gap: 8px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:nth-child(2) { border-right: 0; }
+    .facts div:nth-child(-n+2) { border-bottom: 2px solid var(--ink); }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="brand"><img src="../../public/logo02_muxarro.png" alt=""> Juntos pelo Casal do Muxarro</div>
+    <div>
+      <h1>Stop<br>Megaresort<small>Santo Isidoro</small></h1>
+      <p class="lead">Os planos para um mega resort no Casal do Muxarro estão em fase avançada. <b>1.432 camas</b> que a nossa comunidade não aguenta.</p>
+    </div>
+  </div>
+  <div class="hero-right">
+    <p class="label">A Assembleia Municipal de Mafra vota em</p>
+    <div class="countdown" aria-label="Contagem decrescente para a votação">
+      <div><b>02</b><span>dias</span></div>
+      <div><b>04</b><span>horas</span></div>
+      <div><b>31</b><span>min</span></div>
+    </div>
+    <div class="ticket">
+      <div class="day">Quarta-feira 16.12</div>
+      <div class="time">19h30</div>
+      <hr>
+      <div class="place">Bombeiros Voluntários da Ericeira</div>
+      <div class="why">Se o plano for aprovado, o mega resort pode avançar.</div>
+    </div>
+    <a class="go" href="#">Venham mostrar que não nos calamos →</a>
+  </div>
+</section>
+
+<div class="wrap middle">
+  <header class="top">
+    <img src="../../public/logo02_muxarro.png" alt="Juntos pelo Casal do Muxarro">
+    <p>Casal do Muxarro<br>Santo Isidoro · Mafra</p>
+  </header>
+
+  <section class="manifesto">
+    <div>
+      <div class="stamp"><i>STOP</i> Mega resort em Santo Isidoro</div>
+      <h2><span class="num">1.432</span> camas que a nossa comunidade não aguenta.</h2>
+    </div>
+    <aside>
+      <p>Os planos para um mega resort no Casal do Muxarro, em Santo Isidoro, estão em <strong>fase avançada</strong>.</p>
+      <p>Esta quarta-feira, a Assembleia Municipal de Mafra vota o plano. Se for aprovado, o mega resort pode avançar.</p>
+    </aside>
+  </section>
+
+  <section class="args">
+    <article class="arg">
+      <span class="n">01</span>
+      <h3>Grande demais</h3>
+      <p>Estradas, água, esgotos e lixo não aguentam. <b>O aterro já está quase cheio</b> e a recolha de lixo falha.</p>
+    </article>
+    <article class="arg">
+      <span class="n">02</span>
+      <h3>Injusto</h3>
+      <p>Os locais mal conseguem licença para construir ou recuperar a própria casa. <b>Mas um mega resort? Sem problema.</b></p>
+    </article>
+    <article class="arg">
+      <span class="n">03</span>
+      <h3>Natureza perdida</h3>
+      <p><b>79 hectares</b> de campo bonito e tranquilo, onde vivem espécies protegidas.</p>
+    </article>
+  </section>
+
+  <section class="facts" aria-label="O projeto em números">
+    <div><b>79 ha</b><span>de terreno</span></div>
+    <div><b>58.041 m²</b><span>de construção</span></div>
+    <div><b>1.432</b><span>camas turísticas</span></div>
+    <div><b>~4.300</b><span>habitantes na freguesia</span></div>
+  </section>
+</div>
+
+<section class="share">
+  <div class="wrap">
+    <h2>Partilhem 🙏</h2>
+    <p>Cada partilha conta. Passem a palavra antes de quarta-feira.</p>
+    <div class="links">
+      <a class="main" href="#">Partilhar esta página</a>
+      <a href="#">Receber notícias por email</a>
+      <a href="#">Seguir no Instagram</a>
+    </div>
+    <p class="tags">#SantoIsidoro #Ericeira #Mafra #StopMegaResort</p>
+  </div>
+</section>
+
+<footer>
+  <img src="../../public/logo02_muxarro.png" alt="">
+  <span>Juntos pelo Casal do Muxarro</span>
+</footer>
+
+</body>
+</html>

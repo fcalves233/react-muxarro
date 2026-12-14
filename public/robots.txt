@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fcalves233.github.io/react-muxarro/sitemap.xml
+Sitemap: https://stopmegaresort.org/sitemap.xml

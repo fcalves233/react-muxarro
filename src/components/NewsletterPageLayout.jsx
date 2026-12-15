@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { copy } from '../i18n/copy.jsx'
-import { HeaderTools, SiteHeader } from './SiteChrome.jsx'
+import { HeaderTools, SiteFooter, SiteHeader } from './SiteChrome.jsx'
 import './newsletter.css'
 
 function NewsletterPageLayout({ language, setLanguage, title, description, eyebrow, heading, intro, backHome, showLoginLink = true, children }) {
@@ -26,10 +26,10 @@ function NewsletterPageLayout({ language, setLanguage, title, description, eyebr
         <p className="newsletter-intro">{intro}</p>
         {children}
       </section>
-      <footer className="newsletter-footer">
-        <span>{t.footerTagline}</span>
+      <SiteFooter language={language}>
+        <Link to="/">{backHome}</Link>
         {showLoginLink && <Link to="/login">{t.accountLogin}</Link>}
-      </footer>
+      </SiteFooter>
     </main>
   )
 }

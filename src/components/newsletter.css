@@ -1,7 +1,7 @@
 /*
  * Newsletter, sign-in, sign-up and account pages.
- * Same palette as the campaign page, but calmer: paper and ink,
- * with red kept for the primary button and small accents.
+ * Same black / red / yellow palette as the campaign page,
+ * with a red rule over the heading like the ticket on the home page.
  */
 
 .newsletter-page {
@@ -14,24 +14,6 @@
 
 .newsletter-header {
   position: static;
-}
-
-.newsletter-home-link {
-  color: #ddd;
-  font-family: var(--ui);
-  font-size: 14px;
-  letter-spacing: 1.5px;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.newsletter-home-link:hover {
-  color: var(--white);
-}
-
-.newsletter-home-link span {
-  margin-left: 6px;
 }
 
 .newsletter-content {
@@ -51,6 +33,15 @@
   font-weight: 400;
   line-height: 0.95;
   text-transform: uppercase;
+}
+
+.newsletter-content h1::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 8px;
+  margin-top: 22px;
+  background: var(--red);
 }
 
 .newsletter-intro {
@@ -178,36 +169,7 @@
   overflow-wrap: anywhere;
 }
 
-.newsletter-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 28px;
-  border-top: 1px solid #ffffff1f;
-  background: var(--night);
-  color: var(--white);
-  font-family: var(--ui);
-  font-size: 13px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-.newsletter-footer a {
-  color: #bbb;
-  text-decoration: none;
-}
-
-.newsletter-footer a:hover {
-  color: var(--white);
-}
-
 @media (max-width: 560px) {
-  .newsletter-home-link {
-    font-size: 12px;
-    letter-spacing: 1px;
-  }
-
   .newsletter-content {
     width: calc(100% - 40px);
     padding: 64px 0 72px;
@@ -215,9 +177,5 @@
 
   .newsletter-content h1 {
     font-size: 52px;
-  }
-
-  .newsletter-footer {
-    padding: 20px;
   }
 }

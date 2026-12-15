@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Countdown from '../components/Countdown.jsx'
-import { HeaderTools, SiteHeader, logoSrc } from '../components/SiteChrome.jsx'
+import LandscapeDrawing from '../components/LandscapeDrawing.jsx'
+import { HeaderTools, Octagon, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import { eventMapUrl, instagramUrl, voteDate } from '../campaign.js'
 import { copy } from '../i18n/copy.jsx'
 
@@ -24,7 +25,11 @@ function HomePage() {
     }
 
     if (navigator.share) {
-      await navigator.share(shareData)
+      try {
+        await navigator.share(shareData)
+      } catch {
+        // The share sheet was closed; nothing to do.
+      }
       return
     }
 
@@ -39,70 +44,82 @@ function HomePage() {
         <nav aria-label={t.navigationLabel}>
           <a href="#why">{t.whyNav}</a>
           <a href="#action">{t.actionNav}</a>
+          <Link to="/learn-more">{t.learnMore}</Link>
         </nav>
         <HeaderTools language={language} setLanguage={setLanguage}>
-          <Link className="header-link" to="/learn-more">{t.learnMore}</Link>
+          <a className="header-cta" href="#action">{t.headerCta} <span aria-hidden="true">↗</span></a>
         </HeaderTools>
       </SiteHeader>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-message">
-          <p className="hero-brand">{t.heroBrand}</p>
-          <div>
-            <h1 id="hero-title">{t.heroTitle}<small>{t.heroPlace}</small></h1>
-            <p className="hero-lead">{t.heroLead}</p>
+        <div className="hero-left">
+          <LandscapeDrawing className="hero-land" />
+          <div className="hero-signpost">
+            <span className="hero-pole" aria-hidden="true" />
+            <Octagon className="hero-sign" />
           </div>
+          <h1 id="hero-title"><span className="visually-hidden">Stop </span>Megaresort<small>Santo Isidoro</small></h1>
+          <p className="lead">{t.heroLead}</p>
         </div>
 
-        <div className="hero-event">
-          <Countdown target={voteDate} label={t.countdownLabel} units={t.countdownUnits}>
-            <p className="hero-event-label">{t.voteLabel}</p>
-          </Countdown>
-          <div className="ticket">
-            <div className="ticket-day">{t.eventDay}</div>
-            <div className="ticket-time">{t.eventTime}</div>
-            <hr />
-            <div className="ticket-place">{t.eventPlace}</div>
-            <div className="ticket-why">{t.eventWhy}</div>
+        <div className="hero-right">
+          <h2>{t.callTitle}</h2>
+          <p className="intro">{t.intro}</p>
+          <div className="event">
+            <div className="event-when">{t.eventDay}<br /><span className="event-time">{t.eventTime}</span></div>
+            <div className="event-where">{t.eventPlace}</div>
+            <a className="event-route" href={eventMapUrl} target="_blank" rel="noopener noreferrer">
+              {t.eventRoute} <span aria-hidden="true">→</span>
+            </a>
+            <div className="event-call">{t.eventCall}</div>
+            <Countdown
+              target={voteDate}
+              label={t.countdownLabel}
+              units={t.countdownUnits}
+              fallback={<p className="countdown-over">{t.voteOver}</p>}
+            >
+              <p className="countdown-label">{t.voteLabel}</p>
+            </Countdown>
           </div>
-          <a className="hero-go" href={eventMapUrl} target="_blank" rel="noopener noreferrer">
-            {t.eventCta} <span aria-hidden="true">→</span>
-          </a>
+          <p className="speak">{t.speak}</p>
         </div>
       </section>
 
-      <div className="wrap case-section" id="why">
-        <header className="case-top">
-          <img src={logoSrc} alt={t.projectName} />
-          <p>{t.placeLine}</p>
-        </header>
+      <section className="middle-band" id="why">
+        <div className="wrap middle">
+          <section className="manifesto" aria-labelledby="manifesto-title">
+            <h2 id="manifesto-title">{t.bigLine}</h2>
+          </section>
 
-        <section className="manifesto" aria-label={t.stamp}>
-          <div>
-            <p className="stamp"><i aria-hidden="true">STOP</i> {t.stamp}</p>
-            <h2>{t.manifestoTitle}</h2>
-          </div>
-          <aside>
-            {t.manifestoCopy.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          </aside>
-        </section>
+          <section className="args" aria-label={t.argumentsLabel}>
+            {t.arguments.map((argument, index) => (
+              <article className="arg" key={argument.id}>
+                <Octagon>{index + 1}</Octagon>
+                <h3>{argument.title}</h3>
+                <p>{argument.text}</p>
+              </article>
+            ))}
+          </section>
 
-        <section className="arguments" aria-label={t.argumentsLabel}>
-          {t.arguments.map((argument, index) => (
-            <article className="argument" key={argument.id}>
-              <span className="argument-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <h3>{argument.title}</h3>
-              <p>{argument.text}</p>
-            </article>
-          ))}
-        </section>
+          <ul className="facts" aria-label={t.factsLabel}>
+            {t.facts.map((fact) => (
+              <li key={fact.id}><b>{fact.value}</b><span>{fact.label}</span></li>
+            ))}
+          </ul>
 
-        <ul className="facts" aria-label={t.factsLabel}>
-          {t.facts.map((fact) => (
-            <li key={fact.id}><b>{fact.value}</b><span>{fact.label}</span></li>
-          ))}
-        </ul>
-      </div>
+          <p className="density">{t.density}</p>
+
+          <section className="sources" aria-labelledby="sources-title">
+            <h3 id="sources-title">{t.sourcesTitle}</h3>
+            <ul>
+              {t.sources.map((source) => (
+                <li key={source.id}><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></li>
+              ))}
+            </ul>
+            <p className="sources-more"><Link to="/learn-more">{t.learnMore} <span aria-hidden="true">→</span></Link></p>
+          </section>
+        </div>
+      </section>
 
       <section className="share-section" id="action" aria-labelledby="share-title">
         <div className="wrap">
@@ -121,15 +138,11 @@ function HomePage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <a className="footer-mark" href="#home" aria-label={t.homeLabel}>
-          <img className="wordmark-logo" src={logoSrc} alt="" />
-        </a>
-        <p>{t.footerTagline}</p>
+      <SiteFooter language={language} homeHref="#home">
         <Link to="/learn-more">{t.learnMore}</Link>
         <Link className="account-login-link" to="/login">{t.accountLogin}</Link>
         <a href="#home">{t.backToTop} ↑</a>
-      </footer>
+      </SiteFooter>
     </main>
   )
 }

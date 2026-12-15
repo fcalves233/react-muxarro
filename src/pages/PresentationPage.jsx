@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { SiteHeader } from '../components/SiteChrome.jsx'
+import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import { copy } from '../i18n/copy.jsx'
 import { presentationDownloadUrl, presentationPreviewUrl } from '../presentation.js'
 
@@ -31,6 +31,9 @@ function PresentationPage() {
         />
         <p className="presentation-viewer-note">{t.presentationNote}</p>
       </section>
+      <SiteFooter language={language}>
+        <Link to="/">{t.presentationBack}</Link>
+      </SiteFooter>
     </main>
   )
 }

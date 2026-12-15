@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PresentationPdfViewer from '../components/PresentationPdfViewer.jsx'
-import { HeaderTools, SiteHeader, logoSrc } from '../components/SiteChrome.jsx'
+import { HeaderTools, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import { copy } from '../i18n/copy.jsx'
 
 function LearnMorePage() {
@@ -32,14 +32,10 @@ function LearnMorePage() {
         <PresentationPdfViewer language={language} />
       </section>
 
-      <footer className="site-footer">
-        <Link className="footer-mark" to="/" aria-label={t.homeLabel}>
-          <img className="wordmark-logo" src={logoSrc} alt="" />
-        </Link>
-        <p>{t.footerTagline}</p>
+      <SiteFooter language={language}>
         <Link to="/">{t.presentationBack}</Link>
         <Link to="/login">{t.accountLogin}</Link>
-      </footer>
+      </SiteFooter>
     </main>
   )
 }

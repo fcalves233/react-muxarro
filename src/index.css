@@ -1,30 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap');
 
+/*
+ * Campaign palette, shared by every page: black paper, red and hard yellow accents.
+ */
 :root {
-  color-scheme: light dark;
-  --pine: #203b32;
-  --paper: #f7f5ed;
-  --moss: #77845e;
-  --coral: #e58b71;
-  --ink-soft: #555b50;
-  --serif: 'Newsreader', Georgia, serif;
-  --sans: 'DM Sans', 'Segoe UI', sans-serif;
+  color-scheme: dark;
 
-  color: var(--pine);
+  --red: #e3242b;
+  --red-strong: #c41d23;
+  --yellow: #ffd400;
+  --black: #2b2b2b; /* dark grey instead of pure black */
+  --white: #fff;
+  --night: #2b2b2b; /* header, footer */
+
+  --paper: #2b2b2b;
+  --ink: #f2f2f2;
+  --ink-soft: #c9c4b8;
+  --line: #ffffff24;
+  --surface: #383838;
+  --surface-border: #ffffff33;
+  --share-bg: #2b2b2b;
+  --gutter: clamp(20px, 7vw, 88px);
+
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --ui: 'Inter', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+
+  color: var(--ink);
   background: var(--paper);
-  font-family: var(--sans);
+  font-family: var(--body);
+  line-height: 1.5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #e8ebf3;
-    background: #171b26;
-  }
 }
 
 * {
@@ -48,11 +57,11 @@ a {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--yellow);
   outline-offset: 4px;
 }
 
 ::selection {
-  color: var(--pine);
-  background: #e9b19e;
+  color: var(--white);
+  background: var(--red);
 }

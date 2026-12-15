@@ -553,8 +553,8 @@ main {
 
 /* Middle: hard yellow band with black text */
 .middle-band {
-  --ink: #0f0f0f;
-  --line: #0f0f0f22;
+  --ink: #2b2b2b;
+  --line: #2b2b2b22;
   background: var(--yellow);
   color: var(--ink);
   scroll-margin-top: 72px;

@@ -9,17 +9,17 @@
   --red: #e3242b;
   --red-strong: #c41d23;
   --yellow: #ffd400;
-  --black: #0f0f0f;
+  --black: #2b2b2b; /* dark grey instead of pure black */
   --white: #fff;
-  --night: #0f0f0f; /* header, footer */
+  --night: #2b2b2b; /* header, footer */
 
-  --paper: #0f0f0f;
+  --paper: #2b2b2b;
   --ink: #f2f2f2;
   --ink-soft: #c9c4b8;
   --line: #ffffff24;
-  --surface: #1a1a1a;
+  --surface: #383838;
   --surface-border: #ffffff33;
-  --share-bg: #0f0f0f;
+  --share-bg: #2b2b2b;
   --gutter: clamp(20px, 7vw, 88px);
 
   --display: 'Anton', 'Arial Narrow', Impact, sans-serif;

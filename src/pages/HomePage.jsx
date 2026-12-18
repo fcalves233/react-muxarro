@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Countdown from '../components/Countdown.jsx'
 import LandscapeDrawing from '../components/LandscapeDrawing.jsx'
 import { HeaderTools, Octagon, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
-import { eventMapUrl, instagramUrl, voteDate } from '../campaign.js'
+import VoteResult from '../components/VoteResult.jsx'
+import { instagramUrl } from '../campaign.js'
 import { copy } from '../i18n/copy.jsx'
 
 function HomePage() {
@@ -65,23 +65,8 @@ function HomePage() {
         <div className="hero-right">
           <h2>{t.callTitle}</h2>
           <p className="intro">{t.intro}</p>
-          <div className="event">
-            <div className="event-when">{t.eventDay}<br /><span className="event-time">{t.eventTime}</span></div>
-            <div className="event-where">{t.eventPlace}</div>
-            <a className="event-route" href={eventMapUrl} target="_blank" rel="noopener noreferrer">
-              {t.eventRoute} <span aria-hidden="true">→</span>
-            </a>
-            <div className="event-call">{t.eventCall}</div>
-            <Countdown
-              target={voteDate}
-              label={t.countdownLabel}
-              units={t.countdownUnits}
-              fallback={<p className="countdown-over">{t.voteOver}</p>}
-            >
-              <p className="countdown-label">{t.voteLabel}</p>
-            </Countdown>
-          </div>
-          <p className="speak">{t.speak}</p>
+          <VoteResult result={t.voteResult} />
+          <p className="speak">{t.nextSteps}</p>
         </div>
       </section>
 

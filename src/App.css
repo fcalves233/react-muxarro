@@ -453,31 +453,6 @@ main {
   color: var(--white);
 }
 
-.event-when {
-  font-family: var(--display);
-  font-size: clamp(38px, 3.6vw, 54px);
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.event-time {
-  color: var(--yellow);
-}
-
-.event-where {
-  margin-top: 8px;
-  font-size: 21px;
-  font-weight: 600;
-}
-
-.event-route {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--white);
-  font-size: 16px;
-  text-underline-offset: 3px;
-}
-
 /* Ticket shape: round notches on both sides, in line with the dashed divider */
 .event-call {
   position: relative;
@@ -510,39 +485,134 @@ main {
   right: -42px;
 }
 
-.countdown-label,
-.countdown-over {
-  margin: 14px 0 0;
-  font-size: 14px;
+/* Vote result: verdict, donut chart and per-party tally inside the red ticket */
+.vote-result-label {
+  margin: 0;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
-.countdown {
-  display: flex;
-  gap: 18px;
-  margin-top: 4px;
-}
-
-.countdown div {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-}
-
-.countdown b {
+.vote-verdict {
+  margin: 2px 0 0;
   font-family: var(--display);
-  font-size: 30px;
+  font-size: var(--text-verdict);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.vote-against {
+  --vote-colour: var(--yellow);
+}
+
+.vote-abstain {
+  --vote-colour: var(--ink-soft);
+}
+
+.vote-for {
+  --vote-colour: var(--black);
+}
+
+.vote-chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+  margin-top: 20px;
+}
+
+.vote-donut {
+  position: relative;
+  flex: none;
+  width: 150px;
+  height: 150px;
+}
+
+.vote-donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vote-donut circle {
+  fill: none;
+  stroke: var(--vote-colour);
+  stroke-width: 6;
+}
+
+.vote-donut p {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.vote-donut b {
+  font-family: var(--display);
+  font-size: var(--text-donut);
   font-weight: 400;
   line-height: 1;
 }
 
-.countdown span {
-  font-size: 13px;
+.vote-donut span {
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
+}
+
+.vote-tally {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vote-tally li {
+  display: grid;
+  grid-template-columns: 12px 2.2em 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.vote-swatch {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  background: var(--vote-colour);
+}
+
+.vote-tally b {
+  grid-row: span 2;
+  font-family: var(--display);
+  font-size: var(--text-stat);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.vote-tally-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.vote-tally-parties {
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.vote-thanks {
+  margin: 22px 0 0;
+  font-size: var(--text-callout);
+  line-height: 1.15;
 }
 
 .speak {

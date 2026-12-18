@@ -47,6 +47,7 @@ export const copy = {
     sources: [
       { id: 'plan', href: 'https://www.cm-mafra.pt/pages/3082', label: 'Detailed plan for Casal do Muxarro (Mafra council, in Portuguese)' },
       { id: 'agenda', href: 'https://www.cm-mafra.pt/pages/1129?news_id=9484', label: 'Agenda of the municipal assembly on 16 December (in Portuguese)' },
+      { id: 'vote', href: 'https://assembleia.cm-mafra.pt/sessoes/89', label: 'Vote results of the municipal assembly on 16 December (in Portuguese)' },
       { id: 'dr', href: 'https://diariodarepublica.pt/dr/detalhe/aviso/23865-2024-893148425', label: 'Start of the procedure, Diário da República (2024, in Portuguese)' },
     ],
     shareHeading: 'Please share 🙏',
@@ -195,6 +196,7 @@ export const copy = {
     sources: [
       { id: 'plan', href: 'https://www.cm-mafra.pt/pages/3082', label: 'Plano de Pormenor do Casal do Muxarro (Câmara Municipal de Mafra)' },
       { id: 'agenda', href: 'https://www.cm-mafra.pt/pages/1129?news_id=9484', label: 'Convocatória da Assembleia Municipal de 16 de dezembro' },
+      { id: 'vote', href: 'https://assembleia.cm-mafra.pt/sessoes/89', label: 'Resultados da votação na Assembleia Municipal de 16 de dezembro' },
       { id: 'dr', href: 'https://diariodarepublica.pt/dr/detalhe/aviso/23865-2024-893148425', label: 'Início do procedimento, Diário da República (2024)' },
     ],
     shareHeading: 'Partilhem 🙏',

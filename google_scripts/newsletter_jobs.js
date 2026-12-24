@@ -2,10 +2,14 @@ function processBroadcastBatch() {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty("BROADCAST_ACTIVE") !== "true") return 0;
 
-  const subject = props.getProperty("BROADCAST_SUBJECT");
-  const bodyHtml = props.getProperty("BROADCAST_BODY");
-  const startRow = parseInt(props.getProperty("LAST_PROCESSED_ROW") || "1", 10);
+  const broadcast = readQueuedBroadcast();
+  if (!broadcast.subject || !broadcast.body) {
+    console.error("[BROADCAST ERROR] Active broadcast has no subject or body; stopping it.");
+    finishBroadcast();
+    return 0;
+  }
 
+  const startRow = parseInt(props.getProperty("LAST_PROCESSED_ROW") || "1", 10);
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
   const data = sheet.getDataRange().getValues();
 
@@ -23,7 +27,7 @@ function processBroadcastBatch() {
     if (status === "Subscribed" && isPending) {
       const unsubscribeLink = `${WEB_APP_URL}?action=unsubscribe&token=${token}`;
       const fullHtml = `
-        ${bodyHtml}
+        ${broadcast.body}
         <br><br><hr>
         <p style="font-size: 12px; color: #666;">
           You received this email because you subscribed to campaign updates.
@@ -31,9 +35,8 @@ function processBroadcastBatch() {
         </p>
       `;
 
-      GmailApp.sendEmail(email, subject, "", { htmlBody: fullHtml });
-      sheet.getRange(currentRow + 1, 4).setValue(false);
-      sheet.getRange(currentRow + 1, 5).setValue(new Date());
+      GmailApp.sendEmail(email, broadcast.subject, "", { htmlBody: fullHtml });
+      sheet.getRange(currentRow + 1, 4, 1, 2).setValues([[false, new Date()]]);
       sentCount++;
     }
   }
@@ -41,12 +44,20 @@ function processBroadcastBatch() {
   props.setProperty("LAST_PROCESSED_ROW", currentRow.toString());
 
   if (currentRow >= data.length) {
-    props.setProperty("BROADCAST_ACTIVE", "false");
-    props.deleteProperty("LAST_PROCESSED_ROW");
-    removeDailyTrigger();
+    finishBroadcast();
   }
 
   return sentCount;
+}
+
+function finishBroadcast() {
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty("BROADCAST_ACTIVE", "false");
+  props.deleteProperty("LAST_PROCESSED_ROW");
+  props.deleteProperty("BROADCAST_SUBJECT");
+  props.deleteProperty("BROADCAST_BODY");
+  getBroadcastSheet().getRange(1, 1).clearContent();
+  removeDailyTrigger();
 }
 
 function ensureDailyTrigger() {

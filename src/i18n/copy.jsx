@@ -101,6 +101,9 @@ export const copy = {
       broadcastSent: (sent, total) => !Number.isFinite(total) ? 'Newsletter sent.' : sent >= total
         ? `Newsletter sent to ${total} subscriber(s).`
         : `Broadcast started: ${sent} of ${total} emails sent. The rest go out daily at 9:00.`,
+      testLabel: 'Send to test subscribers only',
+      testNote: 'Only rows with the test column ticked in the sheet get this email.',
+      confirmBroadcast: 'Send this email to every subscriber? It cannot be undone.',
     },
     accountLogin: 'Account sign in',
     authPages: {
@@ -276,6 +279,9 @@ export const copy = {
       broadcastSent: (sent, total) => !Number.isFinite(total) ? 'Newsletter enviada.' : sent >= total
         ? `Newsletter enviada a ${total} subscritor(es).`
         : `Envio iniciado: ${sent} de ${total} emails enviados. Os restantes seguem diariamente às 9h00.`,
+      testLabel: 'Enviar só para subscritores de teste',
+      testNote: 'Só as linhas com a coluna de teste marcada na folha recebem este email.',
+      confirmBroadcast: 'Enviar este email a todos os subscritores? Não é possível anular.',
     },
     accountLogin: 'Aceder à conta',
     authPages: {

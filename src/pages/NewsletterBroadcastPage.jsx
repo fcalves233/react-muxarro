@@ -9,17 +9,21 @@ function NewsletterBroadcastPage() {
   const [language, setLanguage] = useState('pt')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
+  // Test mode is an explicit choice: it used to be guessed from the subject.
+  const [isTest, setIsTest] = useState(false)
   const { broadcast, isConfigured } = useAuth()
   const request = useRequest()
   const page = copy[language].newsletterPages
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const isTest = /test/i.test(subject)
+    if (!isTest && !window.confirm(page.confirmBroadcast)) return
+
     const result = await request.run(() => broadcast(subject, body, isTest))
     if (result) {
       setSubject('')
       setBody('')
+      setIsTest(false)
     }
   }
 
@@ -40,6 +44,11 @@ function NewsletterBroadcastPage() {
         <label htmlFor="newsletter-body">{page.bodyLabel}</label>
         <textarea id="newsletter-body" name="body" value={body} onChange={(event) => setBody(event.target.value)} required rows={10} />
         <p className="newsletter-field-note">{page.bodyNote}</p>
+        <label className="newsletter-checkbox">
+          <input type="checkbox" name="isTest" checked={isTest} onChange={(event) => setIsTest(event.target.checked)} />
+          {page.testLabel}
+        </label>
+        <p className="newsletter-field-note">{page.testNote}</p>
         {!isConfigured && <p className="newsletter-notice" role="status">{page.configurationNote}</p>}
         {request.isDone && (
           <p className="newsletter-notice" role="status">{page.broadcastSent(request.result.sent, request.result.recipients)}</p>

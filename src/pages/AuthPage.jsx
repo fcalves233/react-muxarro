@@ -11,7 +11,7 @@ function AuthPage({ mode }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { isAuthenticated, isConfigured, login, signup } = useAuth()
+  const { isAuthenticated, isConfigured, sessionExpired, login, signup } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const page = copy[language].authPages
@@ -80,6 +80,7 @@ function AuthPage({ mode }) {
           maxLength={128}
         />
         {!isConfigured && <p className="newsletter-notice newsletter-notice-failed" role="status">{page.notConfigured}</p>}
+        {sessionExpired && !error && <p className="newsletter-notice" role="status">{copy[language].errors['session-invalid']}</p>}
         {error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, error)}</p>}
         <button className="button button-coral newsletter-submit" type="submit" disabled={isSubmitting || !isConfigured}>
           {isSubmitting ? page.sending : content.submit}

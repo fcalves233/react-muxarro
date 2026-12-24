@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { ApiError, callApi, isApiConfigured } from '../api.js'
 
 const SESSION_KEY = 'muxarro.auth.session'
+// setTimeout cannot wait longer than this (about 24.8 days).
+const MAX_TIMEOUT_MS = 2 ** 31 - 1
 const AuthContext = createContext(null)
 
 function isValidSession(session) {
@@ -31,11 +33,25 @@ function readSession() {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
+  // True when the session ended by itself (expiry or a server refusal), so the
+  // login page can say why the user was signed out.
+  const [sessionExpired, setSessionExpired] = useState(false)
 
-  const logout = useCallback(() => {
+  const endSession = useCallback((expired) => {
     localStorage.removeItem(SESSION_KEY)
     setSession(null)
+    setSessionExpired(expired)
   }, [])
+
+  const logout = useCallback(() => endSession(false), [endSession])
+
+  // Sign out when the session expires, even if the tab stays open.
+  useEffect(() => {
+    if (!session) return undefined
+    const remaining = session.expiresAt - Date.now()
+    const timer = window.setTimeout(() => endSession(true), Math.min(Math.max(remaining, 0), MAX_TIMEOUT_MS))
+    return () => window.clearTimeout(timer)
+  }, [session, endSession])
 
   const authenticate = useCallback(async (action, email, password) => {
     const result = await callApi(action, { email, password })
@@ -44,21 +60,32 @@ export function AuthProvider({ children }) {
 
     localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
     setSession(nextSession)
+    setSessionExpired(false)
     return nextSession
   }, [])
 
-  /** Calls an action that needs the session token. */
+  /** Calls an action that needs the session token; signs out if the server refuses it. */
   const callWithSession = useCallback(async (action, payload = {}) => {
-    if (!session?.token || session.expiresAt <= Date.now()) throw new ApiError('session-invalid')
-    return callApi(action, { ...payload, token: session.token })
-  }, [session])
+    if (!isValidSession(session)) {
+      endSession(true)
+      throw new ApiError('session-invalid')
+    }
+
+    try {
+      return await callApi(action, { ...payload, token: session.token })
+    } catch (error) {
+      if (error.code === 'session-invalid') endSession(true)
+      throw error
+    }
+  }, [session, endSession])
 
   const value = useMemo(() => {
-    const isAuthenticated = Boolean(session?.token)
+    const isAuthenticated = isValidSession(session)
     return {
       isAuthenticated,
       isAdmin: isAuthenticated && session.user.role.toLowerCase() === 'admin',
       isConfigured: isApiConfigured,
+      sessionExpired,
       user: session?.user ?? null,
       login: (email, password) => authenticate('login', email, password),
       signup: (email, password) => authenticate('signup', email, password),
@@ -67,7 +94,7 @@ export function AuthProvider({ children }) {
       broadcast: (subject, body, isTest) => callWithSession('broadcast', { subject, body, isTest }),
       logout,
     }
-  }, [session, authenticate, callWithSession, logout])
+  }, [session, sessionExpired, authenticate, callWithSession, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

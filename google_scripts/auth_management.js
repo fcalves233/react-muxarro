@@ -1,28 +1,5 @@
 function isAuthorizedAdmin(token) {
-  if (typeof token !== "string" || !token) return false;
-
-  const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
-  if (!usersSheet) {
-    console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-    return false;
-  }
-
-  const tokenHash = hashAuthSessionToken(token);
-  const rows = usersSheet.getDataRange().getValues();
-  for (let i = 1; i < rows.length; i++) {
-    const role = rows[i][2];
-    const storedTokenHash = rows[i][3];
-    const expiresAt = rows[i][4];
-    if (
-      storedTokenHash === tokenHash
-      && String(role).toLowerCase() === "admin"
-      && Number(expiresAt) > Date.now()
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  return requireAdmin(token) === null;
 }
 
 function requestAdminAccess(token) {
@@ -109,19 +86,20 @@ function cleanupUsers(token) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) {
     console.warn("[USER CLEANUP WARNING] Could not acquire cleanup lock.");
-    return responseJSON({ status: "error", message: "User cleanup is busy. Please try again." });
+    return errorJSON("busy", "User cleanup is busy. Please try again.");
   }
 
   try {
-    if (!isAuthorizedAdmin(token)) {
+    const authError = requireAdmin(token);
+    if (authError) {
       console.warn("[USER CLEANUP FAILURE] Unauthorized cleanup request.");
-      return responseJSON({ status: "error", message: "Administrator authentication is required." });
+      return authError;
     }
 
     const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!usersSheet) {
       console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-      return responseJSON({ status: "error", message: "Database configuration error." });
+      return errorJSON("server-error", "Database configuration error.");
     }
 
     const rows = usersSheet.getDataRange().getValues();
@@ -151,7 +129,7 @@ function cleanupUsers(token) {
     });
   } catch (error) {
     console.error("[USER CLEANUP ERROR] Could not remove non-admin users:", error.stack || error.toString());
-    return responseJSON({ status: "error", message: "Could not clean up users." });
+    return errorJSON("server-error", "Could not clean up users.");
   } finally {
     lock.releaseLock();
   }
@@ -224,10 +202,7 @@ function escapeHtml(value) {
 }
 
 function hashAuthSessionToken(token) {
-  const rawHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token));
-  return rawHash.map(function(b) {
-    return (b < 0 ? b + 256 : b).toString(16).padStart(2, "0");
-  }).join("");
+  return computeSha256(token);
 }
 
 function isValidEmail(email) {
@@ -240,4 +215,45 @@ function createSession(sheet, rowNumber) {
   sheet.getRange(1, 4, 1, 2).setValues([["Session Token Hash", "Session Expires At"]]);
   sheet.getRange(rowNumber, 4, 1, 2).setValues([[computeSha256(token), expiresAt]]);
   return { token: token, expiresAt: expiresAt };
+}
+
+/**
+ * Returns the user whose live session matches the token, or null.
+ */
+function findSessionUser(token) {
+  if (typeof token !== "string" || !token) return null;
+
+  const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
+  if (!usersSheet) {
+    console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
+    return null;
+  }
+
+  const tokenHash = hashAuthSessionToken(token);
+  const rows = usersSheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][3] === tokenHash && Number(rows[i][4]) > Date.now()) {
+      return {
+        email: String(rows[i][0]).trim().toLowerCase(),
+        role: String(rows[i][2]).trim().toLowerCase()
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns an error reply when the token is not a live admin session, or null when it is.
+ * `session-invalid` tells the frontend to sign the user out.
+ */
+function requireAdmin(token) {
+  const user = findSessionUser(token);
+  if (!user) {
+    return errorJSON("session-invalid", "A valid session is required.");
+  }
+  if (user.role !== "admin") {
+    return errorJSON("not-admin", "Administrator authentication is required.");
+  }
+  return null;
 }

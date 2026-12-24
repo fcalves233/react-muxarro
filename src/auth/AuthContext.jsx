@@ -1,8 +1,16 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { ApiError, callApi, isApiConfigured } from '../api.js'
 
 const SESSION_KEY = 'muxarro.auth.session'
-const authApiUrl = import.meta.env.VITE_NEWSLETTER_SCRIPT_URL?.trim()
 const AuthContext = createContext(null)
+
+function isValidSession(session) {
+  return typeof session?.token === 'string'
+    && Number.isFinite(session.expiresAt)
+    && session.expiresAt > Date.now()
+    && typeof session.user?.email === 'string'
+    && typeof session.user?.role === 'string'
+}
 
 function readSession() {
   try {
@@ -10,15 +18,7 @@ function readSession() {
     if (!storedSession) return null
 
     const session = JSON.parse(storedSession)
-    if (
-      typeof session?.token === 'string'
-      && Number.isFinite(session.expiresAt)
-      && session.expiresAt > Date.now()
-      && typeof session.user?.email === 'string'
-      && typeof session.user?.role === 'string'
-    ) {
-      return session
-    }
+    if (isValidSession(session)) return session
 
     localStorage.removeItem(SESSION_KEY)
     return null
@@ -32,120 +32,44 @@ function readSession() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
 
-  async function authenticate(action, email, password) {
-    if (!authApiUrl) throw new Error('not-configured')
+  const logout = useCallback(() => {
+    localStorage.removeItem(SESSION_KEY)
+    setSession(null)
+  }, [])
 
-    const response = await fetch(authApiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, email, password }),
-    })
-
-    let result
-    try {
-      result = await response.json()
-    } catch (error) {
-      throw new Error('invalid-response', { cause: error })
-    }
-
-    if (!response.ok || result.status !== 'success') {
-      throw new Error(result.message || 'Authentication failed.')
-    }
-
-    if (
-      typeof result.token !== 'string'
-      || !Number.isFinite(result.expiresAt)
-      || result.expiresAt <= Date.now()
-      || typeof result.user?.email !== 'string'
-      || typeof result.user?.role !== 'string'
-    ) {
-      throw new Error('invalid-response')
-    }
-
+  const authenticate = useCallback(async (action, email, password) => {
+    const result = await callApi(action, { email, password })
     const nextSession = { token: result.token, expiresAt: result.expiresAt, user: result.user }
+    if (!isValidSession(nextSession)) throw new ApiError('invalid-response')
+
     localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
     setSession(nextSession)
     return nextSession
-  }
+  }, [])
 
-  function login(email, password) {
-    return authenticate('login', email, password)
-  }
+  /** Calls an action that needs the session token. */
+  const callWithSession = useCallback(async (action, payload = {}) => {
+    if (!session?.token || session.expiresAt <= Date.now()) throw new ApiError('session-invalid')
+    return callApi(action, { ...payload, token: session.token })
+  }, [session])
 
-  function signup(email, password) {
-    return authenticate('signup', email, password)
-  }
-
-  async function requestAdminAccess() {
-    if (!authApiUrl) throw new Error('not-configured')
-    if (!session?.token || session.expiresAt <= Date.now()) {
-      throw new Error('session-expired')
-    }
-
-    const response = await fetch(authApiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'requestAdminAccess', token: session.token }),
-    })
-
-    let result
-    try {
-      result = await response.json()
-    } catch (error) {
-      throw new Error('invalid-response', { cause: error })
-    }
-
-    if (!response.ok || result.status !== 'success') {
-      throw new Error(result.message || 'Could not request administrator access.')
-    }
-  }
-
-  async function cleanupUsers() {
-    if (!authApiUrl) throw new Error('not-configured')
-    if (!session?.token || session.expiresAt <= Date.now()) {
-      throw new Error('session-expired')
-    }
-
-    const response = await fetch(authApiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'cleanupUsers', token: session.token }),
-    })
-
-    let result
-    try {
-      result = await response.json()
-    } catch (error) {
-      throw new Error('invalid-response', { cause: error })
-    }
-
-    if (!response.ok || result.status !== 'success') {
-      throw new Error(result.message || 'Could not clean up users.')
-    }
-
-    return result
-  }
-
-  function logout() {
-    localStorage.removeItem(SESSION_KEY)
-    setSession(null)
-  }
-
-  return (
-    <AuthContext.Provider value={{
-      isAuthenticated: Boolean(session?.token),
-      isConfigured: Boolean(authApiUrl),
-      token: session?.token ?? null,
+  const value = useMemo(() => {
+    const isAuthenticated = Boolean(session?.token)
+    return {
+      isAuthenticated,
+      isAdmin: isAuthenticated && session.user.role.toLowerCase() === 'admin',
+      isConfigured: isApiConfigured,
       user: session?.user ?? null,
-      login,
-      signup,
-      requestAdminAccess,
-      cleanupUsers,
+      login: (email, password) => authenticate('login', email, password),
+      signup: (email, password) => authenticate('signup', email, password),
+      requestAdminAccess: () => callWithSession('requestAdminAccess'),
+      cleanupUsers: () => callWithSession('cleanupUsers'),
+      broadcast: (subject, body, isTest) => callWithSession('broadcast', { subject, body, isTest }),
       logout,
-    }}>
-      {children}
-    </AuthContext.Provider>
-  )
+    }
+  }, [session, authenticate, callWithSession, logout])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

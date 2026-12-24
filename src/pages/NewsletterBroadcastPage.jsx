@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { useNewsletterSubmission } from '../hooks/useNewsletterSubmission.js'
+import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { errorMessage } from '../i18n/errors.js'
 
 function NewsletterBroadcastPage() {
   const [language, setLanguage] = useState('pt')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
-  const { token } = useAuth()
-  const { isConfigured, isSending, status, submit } = useNewsletterSubmission()
+  const { broadcast, isConfigured } = useAuth()
+  const request = useRequest()
   const page = copy[language].newsletterPages
 
   async function handleSubmit(event) {
     event.preventDefault()
     const isTest = /test/i.test(subject)
-    const wasSent = await submit({ action: 'broadcast', subject, body, token, isTest })
-    if (wasSent) {
+    const result = await request.run(() => broadcast(subject, body, isTest))
+    if (result) {
       setSubject('')
       setBody('')
     }
@@ -40,9 +41,12 @@ function NewsletterBroadcastPage() {
         <textarea id="newsletter-body" name="body" value={body} onChange={(event) => setBody(event.target.value)} required rows={10} />
         <p className="newsletter-field-note">{page.bodyNote}</p>
         {!isConfigured && <p className="newsletter-notice" role="status">{page.configurationNote}</p>}
-        {status && <p className={`newsletter-notice newsletter-notice-${status}`} role="status">{page[status === 'sent' ? 'broadcastSent' : status]}</p>}
-        <button className="button button-coral newsletter-submit" type="submit" disabled={isSending || !isConfigured}>
-          {isSending ? page.sending : page.broadcastButton}
+        {request.isDone && (
+          <p className="newsletter-notice" role="status">{page.broadcastSent(request.result.sent, request.result.recipients)}</p>
+        )}
+        {request.error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, request.error)}</p>}
+        <button className="button button-coral newsletter-submit" type="submit" disabled={request.isSending || !isConfigured}>
+          {request.isSending ? page.sending : page.broadcastButton}
           <span aria-hidden="true">↗</span>
         </button>
       </form>

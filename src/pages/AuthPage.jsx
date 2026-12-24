@@ -3,12 +3,13 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { copy } from '../i18n/copy.jsx'
+import { errorMessage } from '../i18n/errors.js'
 
 function AuthPage({ mode }) {
   const [language, setLanguage] = useState('pt')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { isAuthenticated, isConfigured, login, signup } = useAuth()
   const location = useLocation()
@@ -21,7 +22,7 @@ function AuthPage({ mode }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    setError('')
+    setError(null)
     setIsSubmitting(true)
 
     try {
@@ -37,7 +38,7 @@ function AuthPage({ mode }) {
         : '/account'
       navigate(destination, { replace: true })
     } catch (requestError) {
-      setError(requestError.message || page.failed)
+      setError(requestError)
     } finally {
       setIsSubmitting(false)
     }
@@ -79,7 +80,7 @@ function AuthPage({ mode }) {
           maxLength={128}
         />
         {!isConfigured && <p className="newsletter-notice newsletter-notice-failed" role="status">{page.notConfigured}</p>}
-        {error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{error}</p>}
+        {error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, error)}</p>}
         <button className="button button-coral newsletter-submit" type="submit" disabled={isSubmitting || !isConfigured}>
           {isSubmitting ? page.sending : content.submit}
           <span aria-hidden="true">↗</span>

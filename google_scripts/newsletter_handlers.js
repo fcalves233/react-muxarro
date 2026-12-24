@@ -1,3 +1,8 @@
+const BROADCAST_SHEET = "Broadcast";
+// A sheet cell holds at most 50,000 characters; the subject and body share one cell as JSON.
+const BROADCAST_MAX_CHARS = 45000;
+const SUBSCRIBE_HOURLY_CAP = 30;
+
 /**
  * Queues a newsletter signup. Duplicates get the same success reply, so the
  * form cannot be used to find out who is on the list.
@@ -45,23 +50,28 @@ function handleSubscribe(email) {
   }
 }
 
+/**
+ * Called by POST from the site's unsubscribe page after the person confirms.
+ */
 function handleUnsubscribe(token) {
+  if (typeof token !== "string" || !token) {
+    return errorJSON("unsubscribe-invalid", "Invalid or expired unsubscribe link.");
+  }
+
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
   const data = sheet.getDataRange().getValues();
 
   for (let i = 1; i < data.length; i++) {
     if (data[i][2] === token) {
-      sheet.getRange(i + 1, 2).setValue("Unsubscribed");
-      return HtmlService.createHtmlOutput(
-        "<div style='font-family: sans-serif; text-align: center; padding-top: 40px;'>" +
-        "<h2>Unsubscribed Successfully</h2>" +
-        "<p>You have been removed from our campaign mailing list.</p>" +
-        "</div>"
-      );
+      if (data[i][1] !== "Unsubscribed") {
+        sheet.getRange(i + 1, 2).setValue("Unsubscribed");
+        sheet.getRange(i + 1, 4).setValue(false);
+      }
+      return responseJSON({ status: "success", message: "Unsubscribed." });
     }
   }
 
-  return HtmlService.createHtmlOutput("<p>Invalid or expired unsubscribe link.</p>");
+  return errorJSON("unsubscribe-invalid", "Invalid or expired unsubscribe link.");
 }
 
 function handleBroadcast(subject, bodyHtml, token, isTest) {
@@ -152,8 +162,3 @@ function readQueuedBroadcast() {
     body: props.getProperty("BROADCAST_BODY")
   };
 }
-
-const BROADCAST_SHEET = "Broadcast";
-// A sheet cell holds at most 50,000 characters; the subject and body share one cell as JSON.
-const BROADCAST_MAX_CHARS = 45000;
-const SUBSCRIBE_HOURLY_CAP = 30;

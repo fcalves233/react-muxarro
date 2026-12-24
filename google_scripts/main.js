@@ -34,6 +34,8 @@ function doPost(e) {
         return cleanupUsers(data.token);
       case "subscribe":
         return handleSubscribe(data.email);
+      case "unsubscribe":
+        return handleUnsubscribe(data.unsubscribeToken);
       case "broadcast":
         return handleBroadcast(data.subject, data.body, data.token, data.isTest);
       default:
@@ -46,12 +48,22 @@ function doPost(e) {
   }
 }
 
+/**
+ * GET never changes state: email link scanners fetch links on arrival.
+ * Links from emails sent before the site confirm pages existed land here and
+ * are sent on to the matching site page.
+ */
 function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
   const token = e && e.parameter && e.parameter.token;
 
   if (action === "unsubscribe" && token) {
-    return handleUnsubscribe(token);
+    return linkPage(
+      "Unsubscribe",
+      "Confirm on the campaign site to stop receiving emails.",
+      unsubscribePageUrl(token),
+      "Continue to unsubscribe"
+    );
   }
 
   if (action === "approveAdmin" && token) {
@@ -68,6 +80,10 @@ function doGet(e) {
   }
 
   return HtmlService.createHtmlOutput("<h2>Invalid Request</h2>");
+}
+
+function unsubscribePageUrl(unsubscribeToken) {
+  return SITE_URL + "#/unsubscribe?token=" + encodeURIComponent(unsubscribeToken);
 }
 
 function adminApprovalPageUrl(approvalToken) {

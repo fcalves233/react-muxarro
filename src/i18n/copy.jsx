@@ -105,6 +105,16 @@ export const copy = {
       testNote: 'Only rows with the test column ticked in the sheet get this email.',
       confirmBroadcast: 'Send this email to every subscriber? It cannot be undone.',
     },
+    unsubscribePage: {
+      title: 'Unsubscribe | Muxarro',
+      description: 'Stop receiving campaign emails.',
+      eyebrow: 'Newsletter',
+      heading: 'Unsubscribe.',
+      intro: 'Confirm and we will stop sending you campaign emails.',
+      button: 'Unsubscribe',
+      done: 'You are unsubscribed. You will not get any more campaign emails.',
+      missingToken: 'This link is incomplete. Use the unsubscribe link from the email.',
+    },
     adminApproval: {
       title: 'Approve admin access | Muxarro',
       description: 'Review an administrator access request.',
@@ -295,6 +305,16 @@ export const copy = {
       testLabel: 'Enviar só para subscritores de teste',
       testNote: 'Só as linhas com a coluna de teste marcada na folha recebem este email.',
       confirmBroadcast: 'Enviar este email a todos os subscritores? Não é possível anular.',
+    },
+    unsubscribePage: {
+      title: 'Cancelar subscrição | Muxarro',
+      description: 'Deixar de receber emails da campanha.',
+      eyebrow: 'Newsletter',
+      heading: 'Cancelar subscrição.',
+      intro: 'Confirme e deixamos de lhe enviar emails da campanha.',
+      button: 'Cancelar subscrição',
+      done: 'Subscrição cancelada. Não vai receber mais emails da campanha.',
+      missingToken: 'Esta ligação está incompleta. Use a ligação para cancelar que vem no email.',
     },
     adminApproval: {
       title: 'Aprovar acesso de administrador | Muxarro',

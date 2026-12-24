@@ -25,7 +25,7 @@ function processBroadcastBatch() {
     const isPending = data[currentRow][3];
 
     if (status === "Subscribed" && isPending) {
-      const unsubscribeLink = `${WEB_APP_URL}?action=unsubscribe&token=${token}`;
+      const unsubscribeLink = escapeHtml(unsubscribePageUrl(token));
       const fullHtml = `
         ${broadcast.body}
         <br><br><hr>

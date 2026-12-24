@@ -128,8 +128,9 @@ function handleBroadcast(subject, bodyHtml, token, isTest) {
     props.setProperty("BROADCAST_ACTIVE", "true");
     props.setProperty("LAST_PROCESSED_ROW", "1");
 
-    const processed = processBroadcastBatch();
+    // Create the daily trigger first: if the first batch fails, the broadcast still resumes.
     ensureDailyTrigger();
+    const processed = processBroadcastBatch();
 
     console.info("[BROADCAST] Started for " + recipients + " recipients (test only: " + testOnly + ").");
     return responseJSON({

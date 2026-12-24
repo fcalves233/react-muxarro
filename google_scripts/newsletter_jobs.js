@@ -13,11 +13,13 @@ function processBroadcastBatch() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
   const data = sheet.getDataRange().getValues();
 
+  // Confirmation and admin emails share the daily quota, so never plan to send more than is left.
+  const batchLimit = Math.min(DAILY_BATCH_LIMIT, MailApp.getRemainingDailyQuota());
   let sentCount = 0;
   let currentRow = startRow;
 
   for (currentRow = startRow; currentRow < data.length; currentRow++) {
-    if (sentCount >= DAILY_BATCH_LIMIT) break;
+    if (sentCount >= batchLimit) break;
 
     const email = data[currentRow][0];
     const status = data[currentRow][1];

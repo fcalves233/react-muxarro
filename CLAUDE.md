@@ -2,12 +2,20 @@
 
 Campaign site against the Casal do Muxarro mega resort. React 19 + Vite, deployed to
 GitHub Pages by `.github/workflows/deploy.yml` on push to `master`. Backend is Google Apps
-Script (`google_scripts/`) with Google Sheets as the database. Architecture and API details:
-`DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`.
+Script (`google_scripts/`) with Google Sheets as the database. Architecture, API and testing
+details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Script rules:
+`google_scripts/CLAUDE.md`.
 
 ## Commands
 
-- `npm run dev` | `npm run build` | `npm run lint`
+- `npm run dev` | `npm run build`
+- `npm run dev:mock`: the site against a fake API (`scripts/mock-api.mjs`). Use it to click through
+  forms and take screenshots; plain `npm run dev` talks to the real backend and sends real email.
+- `npm run lint`: oxlint, then `scripts/check-apps-script.mjs` (duplicate or undefined names across
+  `google_scripts/`).
+- `npm test`: Vitest, no network. `frontend` project: `src/**/*.test.{js,jsx}` in jsdom.
+  `apps-script` project: `tests/apps-script/`, the real backend files run in Node against faked
+  Google services (`tests/apps-script/harness.js`). `npm run test:watch` while working.
 - `npm run deploy:dev`: builds the working tree and force-pushes it to the dev Pages repo
   (uses `.env.staging.local`). Never run it without being asked.
 - Apps Script is deployed by hand from the Apps Script editor (no clasp yet). After editing
@@ -23,11 +31,18 @@ Script (`google_scripts/`) with Google Sheets as the database. Architecture and 
   catch-all `*` route renders `HomePage`; do not add routes with those names.
 - The only env var is `VITE_NEWSLETTER_SCRIPT_URL`. It is public (it ships in the bundle).
   Never read or print `.env*.local` files.
-- `google_scripts/*.js` share one global namespace: no imports, no npm packages. oxlint's
-  "unused function" warnings there are false positives (functions are global entry points).
+- `google_scripts/*.js` share one global namespace: no imports, no npm packages. See
+  `google_scripts/CLAUDE.md`.
 - Respect Apps Script quotas: Gmail 100 emails/day (shared by confirmations, admin mails and
   broadcasts), 20 triggers per script, 6 minutes per run, 9 KB per Script Property value.
 - Server-side checks in Apps Script are the only access control. Client role checks are UI only.
+- API calls go through `callApi` in `src/api.js` (or `callWithSession` in `AuthContext` when they
+  need the token). Never `fetch` the backend directly or use `mode: 'no-cors'`.
+- Show errors with `errorMessage(language, error)` from `src/i18n/errors.js`, never `error.message`:
+  server messages are English only. A new error code needs an entry in `copy.*.errors` in both
+  languages (`src/i18n/copy.test.jsx` fails otherwise).
+- A GET link must never change state (email scanners open links). Links in emails open a site page
+  with a button that POSTs.
 - Do not commit `node_modules/`, `dist/` or `.env*.local`.
 
 ## Design tokens (`src/index.css`)
@@ -54,7 +69,19 @@ Script (`google_scripts/`) with Google Sheets as the database. Architecture and 
 - Tone: direct, local, short sentences. Every figure in the copy must have a source in the
   `sources` list in `copy.jsx`.
 
+## Tests
+
+- A bug fix comes with a test that fails without the fix. New server behaviour gets a test in
+  `tests/apps-script/`; new UI behaviour gets one next to the component.
+- Frontend tests: `mockApi({ action: (payload) => reply })` from `src/test/mockApi.js` for the
+  backend, `storeSession()` for a logged-in user, `renderApp(path)` to render a route. Query by the
+  text in `copy.jsx` (for example `copy.pt.errors['rate-limited']`), not by hard-coded strings.
+- Apps Script tests: `createBackend()`, then `backend.post({ action, ... })`, `backend.get(params)`,
+  `backend.run('triggerName')`, `backend.advance(ms)` or `backend.nextDay()`. If the backend starts
+  using a new Google service, fake it in `harness.js` and add it to `GOOGLE_GLOBALS` in
+  `scripts/check-apps-script.mjs`.
+
 ## Before finishing a change
 
-- `npm run lint` and `npm run build` pass.
-- Check both languages and a 375px-wide viewport.
+- `npm run lint`, `npm test` and `npm run build` pass (CI runs the same on every pull request).
+- Check both languages and a 375px-wide viewport, with `npm run dev:mock` when forms are involved.

@@ -31,6 +31,8 @@ Twelve problems that cause wrong behaviour today or leave a security hole, highe
 
 **Status (24 December 2026):** #2 to #12 are fixed on branch `tech_debt_and_bugs_report_resolve`. #1 (password hashing) is still open. The #6 captcha and the #3 `List-Unsubscribe` header were left out on purpose; the hourly signup cap and the server-side checks cover the abuse case for now. The Apps Script changes take effect only once they are pasted into the editor and deployed as a new version.
 
+**Status, tests and CI:** `node_modules/` is no longer tracked. Vitest tests cover the frontend fixes and the Apps Script rules (run in Node with faked Google services). `npm run lint` also checks the Apps Script files for duplicate and undefined names. CI runs lint, tests and build on every pull request. Two findings along the way: `_oxlintrc.json` was never loaded by oxlint (renamed to `.oxlintrc.json`, so the project rules apply for the first time), and a broadcast started with less than a full batch of email quota left could stay "active" forever with no trigger (fixed). Six existing lint warnings in `PresentationPdfViewer`, `VoteResult`, `SiteChrome` and `AuthContext` remain and do not fail CI.
+
 The vote is on 16 December 2026. After 19:30 that day the countdown switches to "The vote took place", but the hero, intro and event block still invite people to attend. The post-vote copy needs writing.
 
 ## Bad patterns and code quality
@@ -132,7 +134,8 @@ Do the first group before the next broadcast; each item is small. Numbers in bra
 
 ### Now (under an hour each)
 
-- [ ] Untrack `node_modules/` and `.env.local` (`git rm -r --cached`), commit.
+- [x] Untrack `node_modules/`.
+- [ ] Untrack `.env.local` (`git rm --cached`), commit.
 - [x] Replace the subject regex with a "Send as test" checkbox [4].
 - [x] Add a confirm step to the admin-approval and unsubscribe GET links [2, 3].
 - [ ] Write post-vote copy for 17 December onward.
@@ -146,7 +149,7 @@ Do the first group before the next broadcast; each item is small. Numbers in bra
 - [x] Rate-limit admin requests; block overlapping broadcasts [7, 8].
 - [x] One `api.js` client, expiry-aware auth, translated server errors [10, 11].
 - [ ] `LanguageProvider`, `useDocumentMeta`.
-- [ ] CI: lint, build on PRs, fail on missing env var; ignore `google_scripts/` in oxlint.
+- [x] CI: lint, build on PRs, fail on missing env var; ignore `google_scripts/` in oxlint.
 - [ ] `.claude/settings.json` permissions and a post-edit lint hook.
 
 ### Later
@@ -154,7 +157,8 @@ Do the first group before the next broadcast; each item is small. Numbers in bra
 - [ ] Serve the PDF as a static file and remove the JSONP path and `react-pdf`.
 - [ ] Lazy-load routes; self-host fonts; add `og:image`.
 - [ ] `clasp` for Apps Script deploys; sheet column maps.
-- [ ] Vitest with first tests; copy-parity check.
+- [x] Vitest with first tests; copy-parity check.
+- [ ] Fix the six remaining oxlint warnings, then make CI fail on warnings (`oxlint --deny-warnings`).
 - [ ] Split `App.css`; replace raw hex values and pixel font sizes with tokens.
 - [ ] Rewrite README, update DOCS.md and Postman.
 - [ ] Consider `BrowserRouter` + `404.html` and pre-rendering for SEO.

@@ -20,13 +20,27 @@
 - [Newsletter broadcast page](docs/pages/newsletter-broadcast.md)
 
 
+## Testing and CI
+
+`npm test` runs Vitest in two projects. Neither uses the network or the real backend, so the results are the same on every run.
+
+- **frontend** (`src/**/*.test.{js,jsx}`, jsdom, Testing Library). `src/test/setup.js` makes any unmocked `fetch` fail. `mockApi()` in `src/test/mockApi.js` fakes the Apps Script API per action and records what was sent. `renderApp(path)` in `src/test/renderApp.jsx` renders the whole app at a route and reports the current path.
+- **apps-script** (`tests/apps-script/*.test.js`, Node). `tests/apps-script/harness.js` loads every `google_scripts/*.js` file into one `vm` context (the same shared namespace Apps Script uses) with in-memory fakes of the sheet, Script Properties, cache, locks, triggers, Gmail with a daily quota, `Utilities` and a clock you can move. Tests call the real `doPost`/`doGet` and run triggers by name. The fakes follow Google's documented behaviour, but they are not Google: quotas, real cell types and delivery still need checking after a deploy.
+
+`npm run lint` runs oxlint (config in `.oxlintrc.json`) and then `scripts/check-apps-script.mjs`. That script fails when a top-level name is defined in two Apps Script files, or when the joined files use a name nothing defines. The copy test (`src/i18n/copy.test.jsx`) fails when `pt` and `en` differ in keys or types, or when an error code has no translation.
+
+`npm run dev:mock` runs the site against `scripts/mock-api.mjs` instead of the real backend (`.env.mock` overrides `.env.local`). The mock's header comment lists the inputs that trigger each error path.
+
+The workflow `.github/workflows/deploy.yml` runs `npm ci`, lint, tests and build on every pull request and on push to `master`. Building for Pages and deploying run only on `master`, after the checks pass, and fail if the `VITE_NEWSLETTER_SCRIPT_URL` repository variable is empty. Making the `Lint, test and build` check required on `master` (Settings > Branches) stops untested merges.
+
+
 ## Newsletter Architecture & Subscriber Management
 
 The newsletter system relies on a zero-cost, serverless architecture utilizing **Google Apps Script (GAS)** as the backend engine and **Google Sheets** as the subscriber database.
 
 ### React Website Setup
 
-Set `VITE_NEWSLETTER_SCRIPT_URL` to the deployed Apps Script web app URL ending in `/exec` before building the site. A starting point is provided in `.env.example`.
+Set `VITE_NEWSLETTER_SCRIPT_URL` to the deployed Apps Script web app URL ending in `/exec` before building the site. A starting point is provided in `.env.example`. To work on the UI without the real backend, use `npm run dev:mock` (see Testing and CI).
 
 Every call goes through `callApi(action, payload)` in `src/api.js`. It sends JSON as a `text/plain` POST, which avoids a browser preflight request, and reads the JSON reply after Apps Script's redirect, so forms show the server's real result. Error replies carry a stable `code` (`{ status: "error", code, message }`, built by `errorJSON` in `google_scripts/helpers.js`). The frontend shows the translated text for that code from `copy[language].errors`; `message` stays in English for logs and Postman. Add any new code to both languages.
 
@@ -71,7 +85,7 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
    - Clicking **Broadcast** dispatches a `POST` payload containing the admin token, subject, HTML body and `isTest` to GAS. `isTest` is the "Send to test subscribers only" checkbox; a send to everyone asks for confirmation first.
    - For a test broadcast (`isTest: true`), only subscribed rows with the **TestEnabled** flag (column F) set are eligible. Otherwise the broadcast goes to all subscribed rows.
    - GAS refuses a new broadcast while `BROADCAST_ACTIVE` is `true`. It stores the subject and body as JSON in cell A1 of the `Broadcast` sheet (created automatically; a cell holds up to 50,000 characters, unlike the 9 KB Script Property limit) and clears it when the broadcast finishes.
-   - GAS sends up to 90 emails per day, starting at once and then from a daily 9:00 trigger. Each email ends with a link to the site's unsubscribe page (`#/unsubscribe?token=<UUID>`).
+   - GAS sends up to 90 emails per day (fewer when confirmation and admin emails have used part of the daily quota), starting at once and then from a daily 9:00 trigger. The trigger is created before the first batch, so a failed first batch still resumes the next day. Each email ends with a link to the site's unsubscribe page (`#/unsubscribe?token=<UUID>`).
 
 3. **Unsubscribe Processing**:
    - The email link opens the site's `#/unsubscribe?token=<UUID>` page, which changes nothing on its own.

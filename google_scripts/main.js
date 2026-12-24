@@ -6,6 +6,8 @@
  */
 const DAILY_BATCH_LIMIT = 90;
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec";
+// Public site. Email links point here so that no GET request changes state.
+const SITE_URL = "https://stopmegaresort.org/";
 const NEWSLETTER_SHEET = "NewsletterSubscribers";
 const USERS_SHEET = "Users";
 
@@ -13,7 +15,7 @@ function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
       console.warn("[AUTH WARNING] Empty payload received");
-      return responseJSON({ status: "error", message: "Empty request payload" });
+      return errorJSON("invalid-request", "Empty request payload");
     }
 
     const data = JSON.parse(e.postData.contents);
@@ -24,6 +26,10 @@ function doPost(e) {
         return handleSignup(data.email, data.password);
       case "requestAdminAccess":
         return requestAdminAccess(data.token);
+      case "getAdminApproval":
+        return getAdminApproval(data.approvalToken, data.token);
+      case "approveAdmin":
+        return approveAdminAccess(data.approvalToken, data.token);
       case "cleanupUsers":
         return cleanupUsers(data.token);
       case "subscribe":
@@ -32,11 +38,11 @@ function doPost(e) {
         return handleBroadcast(data.subject, data.body, data.token, data.isTest);
       default:
         console.warn("[WARNING] Unsupported action requested:", data.action);
-        return responseJSON({ status: "error", message: "Invalid action" });
+        return errorJSON("invalid-request", "Invalid action");
     }
   } catch (error) {
     console.error("[SYSTEM ERROR] Failed to process doPost request:", error.stack || error.toString());
-    return responseJSON({ status: "error", message: "Internal server error" });
+    return errorJSON("server-error", "Internal server error");
   }
 }
 
@@ -49,7 +55,12 @@ function doGet(e) {
   }
 
   if (action === "approveAdmin" && token) {
-    return approveAdminAccess(token);
+    return linkPage(
+      "Admin access request",
+      "Sign in as an administrator on the campaign site to review this request.",
+      adminApprovalPageUrl(token),
+      "Review the request"
+    );
   }
 
   if (action === "presentationPdf") {
@@ -57,4 +68,8 @@ function doGet(e) {
   }
 
   return HtmlService.createHtmlOutput("<h2>Invalid Request</h2>");
+}
+
+function adminApprovalPageUrl(approvalToken) {
+  return SITE_URL + "#/admin/approve?token=" + encodeURIComponent(approvalToken);
 }

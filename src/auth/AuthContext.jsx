@@ -91,6 +91,8 @@ export function AuthProvider({ children }) {
       signup: (email, password) => authenticate('signup', email, password),
       requestAdminAccess: () => callWithSession('requestAdminAccess'),
       cleanupUsers: () => callWithSession('cleanupUsers'),
+      getAdminApproval: (approvalToken) => callWithSession('getAdminApproval', { approvalToken }),
+      approveAdmin: (approvalToken) => callWithSession('approveAdmin', { approvalToken }),
       broadcast: (subject, body, isTest) => callWithSession('broadcast', { subject, body, isTest }),
       logout,
     }

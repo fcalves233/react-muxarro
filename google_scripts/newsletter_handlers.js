@@ -1,20 +1,48 @@
+/**
+ * Queues a newsletter signup. Duplicates get the same success reply, so the
+ * form cannot be used to find out who is on the list.
+ */
 function handleSubscribe(email) {
-  if (!email) {
-    return responseJSON({ status: "error", message: "Email is required" });
+  const sanitizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!isValidEmail(sanitizedEmail)) {
+    return errorJSON("invalid-email", "Enter a valid email address.");
   }
 
-  const propertyKey = "PENDING_SIGNUP_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-  PropertiesService.getScriptProperties().setProperty(propertyKey, email);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    return errorJSON("busy", "Signup is busy. Please try again.");
+  }
 
-  ScriptApp.newTrigger("processSignupBackground")
-    .timeBased()
-    .after(100)
-    .create();
+  try {
+    const success = responseJSON({ status: "success", message: "Subscription request received successfully" });
+    const props = PropertiesService.getScriptProperties();
+    const pendingKey = "PENDING_SIGNUP_" + computeSha256(sanitizedEmail);
+    if (props.getProperty(pendingKey)) return success;
 
-  return responseJSON({
-    status: "success",
-    message: "Subscription request received successfully"
-  });
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim().toLowerCase() === sanitizedEmail && rows[i][1] === "Subscribed") {
+        return success;
+      }
+    }
+
+    // Apps Script cannot see the visitor's IP, so this caps the whole site.
+    const cache = CacheService.getScriptCache();
+    const counterKey = "SUBSCRIBE_COUNT_" + Math.floor(Date.now() / 3600000);
+    const count = Number(cache.get(counterKey)) || 0;
+    if (count >= SUBSCRIBE_HOURLY_CAP) {
+      console.warn("[SUBSCRIBE WARNING] Hourly signup cap reached.");
+      return errorJSON("rate-limited", "Too many signups right now. Please try again in an hour.");
+    }
+    cache.put(counterKey, String(count + 1), 3600);
+
+    props.setProperty(pendingKey, sanitizedEmail);
+    ensureSignupTrigger(100);
+    return success;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function handleUnsubscribe(token) {
@@ -128,3 +156,4 @@ function readQueuedBroadcast() {
 const BROADCAST_SHEET = "Broadcast";
 // A sheet cell holds at most 50,000 characters; the subject and body share one cell as JSON.
 const BROADCAST_MAX_CHARS = 45000;
+const SUBSCRIBE_HOURLY_CAP = 30;

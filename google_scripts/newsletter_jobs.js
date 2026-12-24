@@ -82,6 +82,20 @@ function removeDailyTrigger() {
   });
 }
 
+/**
+ * Creates the one-off signup trigger unless one is already waiting.
+ * Callers must hold the script lock.
+ */
+function ensureSignupTrigger(afterMs) {
+  const exists = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "processSignupBackground");
+  if (!exists) {
+    ScriptApp.newTrigger("processSignupBackground")
+      .timeBased()
+      .after(afterMs)
+      .create();
+  }
+}
+
 function processSignupBackground() {
   const props = PropertiesService.getScriptProperties();
   const keys = props.getKeys().filter(k => k.startsWith("PENDING_SIGNUP_"));

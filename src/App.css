@@ -812,6 +812,31 @@ main {
   margin-top: 30px;
 }
 
+.share-manual-copy {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin: 24px auto 0;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: var(--text-sm);
+}
+
+.share-manual-copy input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.share-manual-copy input:focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
 .share-section > .wrap > .share-tags {
   margin-top: 30px;
   color: #999;

@@ -26,9 +26,13 @@ The newsletter system relies on a zero-cost, serverless architecture utilizing *
 
 ### React Website Setup
 
-Set `VITE_NEWSLETTER_SCRIPT_URL` to the deployed Apps Script web app URL ending in `/exec` before building the site. A starting point is provided in `.env.example`. The website sends JSON as a `text/plain` POST in `no-cors` mode to avoid a browser preflight request; the browser cannot read the GAS response, so the interface confirms that the request was handed off, not that background processing succeeded. Subscription confirmation or failure is sent by email.
+Set `VITE_NEWSLETTER_SCRIPT_URL` to the deployed Apps Script web app URL ending in `/exec` before building the site. A starting point is provided in `.env.example`.
 
-The `/newsletter-broadcast` page is publicly reachable. The documented GAS endpoint does not authenticate broadcast requests, so anyone with access to the page can trigger a mailing. Restrict broadcast access or add server-side authorization before using this flow for a production subscriber list; a client-side password is not access control.
+Every call goes through `callApi(action, payload)` in `src/api.js`. It sends JSON as a `text/plain` POST, which avoids a browser preflight request, and reads the JSON reply after Apps Script's redirect, so forms show the server's real result. Error replies carry a stable `code` (`{ status: "error", code, message }`, built by `errorJSON` in `google_scripts/helpers.js`). The frontend shows the translated text for that code from `copy[language].errors`; `message` stays in English for logs and Postman. Add any new code to both languages.
+
+The `/newsletter-broadcast` page is behind an admin-only route, and GAS checks the admin session token on every broadcast. A `session-invalid` code signs the user out (see `callWithSession` in `AuthContext.jsx`).
+
+**No GET request changes state.** Email security scanners fetch links when a message arrives, so the unsubscribe and admin-approval links in emails open pages on the site (`#/unsubscribe?token=…` and `#/admin/approve?token=…`), and only a button on those pages sends the POST that acts. The GAS `doGet` handlers for `unsubscribe` and `approveAdmin` remain only for links in emails sent before this change: they show a link to the site page and change nothing. `SITE_URL` in `google_scripts/main.js` sets the site address used in emails.
 
 ### Presentation PDF Viewer
 
@@ -44,9 +48,13 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 
 | Endpoint Action | HTTP Method | Payload / Params | Description |
 | :--- | :--- | :--- | :--- |
-| **Subscribe** | `POST` | `{ "action": "subscribe", "email": "..." }` | Registers a new email address asynchronously. |
-| **Broadcast** | `POST` | `{ "action": "broadcast", "subject": "...", "body": "...", "isTest": false }` | Triggers a newsletter dispatch. The website sets `isTest` to `true` when the subject contains "test", case-insensitively. |
-| **Unsubscribe** | `GET` | `?action=unsubscribe&token=<UUID>` | Validates token and updates subscriber status from email link clicks. |
+| **Subscribe** | `POST` | `{ "action": "subscribe", "email": "..." }` | Validates and queues an email address. Duplicates get the same success reply. Capped at 30 signups an hour for the whole site. |
+| **Unsubscribe** | `POST` | `{ "action": "unsubscribe", "unsubscribeToken": "<UUID>" }` | Sent by the site's `#/unsubscribe` page after the person confirms. |
+| **Broadcast** | `POST` | `{ "action": "broadcast", "token": "...", "subject": "...", "body": "...", "isTest": false }` | Admin only. Starts a newsletter dispatch. `isTest` comes from the "Send to test subscribers only" checkbox. Refused with `broadcast-active` while another broadcast is still sending. |
+| **Request admin access** | `POST` | `{ "action": "requestAdminAccess", "token": "..." }` | Emails the admins. One request per user per 24 hours (`request-pending`). |
+| **Read admin approval** | `POST` | `{ "action": "getAdminApproval", "token": "...", "approvalToken": "..." }` | Admin only. Returns the requester's email and the link expiry for the approval page. |
+| **Approve admin** | `POST` | `{ "action": "approveAdmin", "token": "...", "approvalToken": "..." }` | Admin only. Gives the requester the admin role. |
+| **Legacy email links** | `GET` | `?action=unsubscribe&token=…`, `?action=approveAdmin&token=…` | Read-only page that links to the matching site page. |
 | **Presentation PDF** | `GET` | `?action=presentationPdf&callback=<JSONP callback>` | Returns the PDF as Base64 for the home-page PDF.js viewer. |
 
 ---
@@ -55,18 +63,20 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 
 1. **Async Registration Flow**:
    - The React client issues a `POST` request to the GAS Web App URL.
-   - GAS schedules a short-delayed background execution task via `ScriptApp.newTrigger` and returns an immediate `200 OK` response to prevent client timeouts.
-   - The background worker appends `[Email, "Subscribed", UUID_Token]` to the Google Sheet and sends a success or failure notification email to the user.
+   - GAS validates the email, ignores it if it is already subscribed or queued, applies the hourly cap, stores it as `PENDING_SIGNUP_<hash of email>` in Script Properties and creates the background trigger only if none is waiting. It replies at once to prevent client timeouts.
+   - The background worker takes the script lock, appends `[Email, "Subscribed", UUID_Token]` for new addresses (or sets an unsubscribed row back to `Subscribed`), skips addresses already subscribed, and only then removes the queue entries. Confirmation emails are sent after the lock is released. When the day's email quota is spent, the remaining signups stay queued and a trigger retries an hour later.
 
 2. **Newsletter Dispatch Flow**:
    - Updates are composed in a Web App interface.
-   - Clicking **Broadcast** dispatches a `POST` payload containing the subject and HTML body to GAS. The website automatically sets `isTest: true` if the subject contains "test" in any capitalization (for example, "Test Newsletter").
-   - For a test broadcast (`isTest: true`), only subscribed rows with the **TestEnabled** flag enabled are eligible. Without a test subject, the broadcast goes to all subscribed rows.
-   - GAS iterates through rows where `Status === "Subscribed"`, appends a dynamic unsubscribe link (`?action=unsubscribe&token=<UUID>`), and dispatches the email via `GmailApp`.
+   - Clicking **Broadcast** dispatches a `POST` payload containing the admin token, subject, HTML body and `isTest` to GAS. `isTest` is the "Send to test subscribers only" checkbox; a send to everyone asks for confirmation first.
+   - For a test broadcast (`isTest: true`), only subscribed rows with the **TestEnabled** flag (column F) set are eligible. Otherwise the broadcast goes to all subscribed rows.
+   - GAS refuses a new broadcast while `BROADCAST_ACTIVE` is `true`. It stores the subject and body as JSON in cell A1 of the `Broadcast` sheet (created automatically; a cell holds up to 50,000 characters, unlike the 9 KB Script Property limit) and clears it when the broadcast finishes.
+   - GAS sends up to 90 emails per day, starting at once and then from a daily 9:00 trigger. Each email ends with a link to the site's unsubscribe page (`#/unsubscribe?token=<UUID>`).
 
 3. **Unsubscribe Processing**:
-   - Native email client link clicks trigger an HTTP `GET` request.
-   - GAS matches the unique `token` against Column C in the Google Sheet, updates the corresponding `Status` column to `"Unsubscribed"`, and returns a clean HTML confirmation page.
+   - The email link opens the site's `#/unsubscribe?token=<UUID>` page, which changes nothing on its own.
+   - The person presses **Unsubscribe**; the page POSTs `{ action: "unsubscribe", unsubscribeToken }`.
+   - GAS matches the token against Column C, sets `Status` to `"Unsubscribed"` and clears the pending flag, so a running broadcast skips them.
 
 ---
 
@@ -99,14 +109,16 @@ sequenceDiagram
     note over User, Worker: 1. Async Signup Flow
     User->>React: Submit email form
     React->>GAS: POST /exec { action: "subscribe", email: "..." }
-    GAS->>Worker: Schedule background execution (~100ms)
-    GAS-->>React: Return immediate 200 OK JSON
-    React-->>User: Display immediate submission confirmation
-    Worker->>Sheet: Append row [email, "Subscribed", token]
-    alt Append Success
+    alt Invalid email or hourly cap reached
+        GAS-->>React: { status: "error", code }
+        React-->>User: Show translated error
+    else Valid
+        GAS->>GAS: Queue email unless already subscribed or queued
+        GAS->>Worker: Create trigger (~100ms) if none is waiting
+        GAS-->>React: { status: "success" }
+        React-->>User: Display submission confirmation
+        Worker->>Sheet: Under lock: append new rows, skip duplicates
         Worker->>User: Send "Subscription Confirmed" Email
-    else Append Failure
-        Worker->>User: Send "Subscription Error" Email
     end
     end
 
@@ -114,9 +126,12 @@ sequenceDiagram
     rect rgb(235, 255, 235)
     note over Admin, User: 2. Broadcast Flow (via Web Interface)
     Admin->>Admin: Draft subject & HTML email content
-    Admin->>GAS: POST /exec { action: "broadcast", subject: "...", body: "..." }
-    GAS->>Sheet: Read all subscriber rows
-    loop For each subscriber row
+    Admin->>GAS: POST /exec { action: "broadcast", token, subject, body, isTest }
+    alt Not an admin session, or a broadcast is still running
+        GAS-->>Admin: { status: "error", code }
+    end
+    GAS->>Sheet: Mark pending rows, store subject and body in Broadcast sheet
+    loop For each subscriber row (up to 90 a day)
         alt status === "Subscribed"
             GAS->>GAS: Attach personalized Unsubscribe link
             GAS->>User: Send email via GmailApp API
@@ -124,16 +139,20 @@ sequenceDiagram
             GAS->>GAS: Skip row
         end
     end
-    GAS-->>Admin: Return 200 OK JSON ("Broadcast sent to N subscribers")
+    GAS-->>Admin: { status: "success", sent, recipients }
     end
 
     %% UNSUBSCRIBE FLOW
     rect rgb(255, 240, 240)
     note over User, Sheet: 3. Unsubscribe Flow
-    User->>GAS: Click email link (GET /exec?action=unsubscribe&token=XYZ)
+    User->>React: Open email link (#/unsubscribe?token=XYZ)
+    React-->>User: Show confirm button (nothing changed yet)
+    User->>React: Press "Unsubscribe"
+    React->>GAS: POST /exec { action: "unsubscribe", unsubscribeToken: "XYZ" }
     GAS->>Sheet: Search Column C for token match
     GAS->>Sheet: Update Column B status to "Unsubscribed"
-    GAS-->>User: Render HTML confirmation page
+    GAS-->>React: { status: "success" }
+    React-->>User: Show confirmation
     end
 
 ```
@@ -204,7 +223,7 @@ The system provides client-side authentication and session routing for a React S
 
 
 3. **Session Persistence & Route Guarding:**
-* **Authentication State:** Managed via `AuthContext` in React and backed up to `localStorage` (persisting user role and session token).
+* **Authentication State:** Managed via `AuthContext` in React and backed up to `localStorage` (persisting user role and session token). `isAuthenticated` requires `expiresAt` to be in the future; a timer signs the user out when the 12-hour session expires, and so does any `session-invalid` reply from GAS. The login page then says the session expired and returns the user to the page they came from, query string included.
 * **Security Boundary:** Client-side route guards (`ProtectedRoute`) block unauthorized UI access in the client browser. However, **all restricted data read/write calls must execute back to GAS for server-side verification** before accessing Google Sheets resources.
 
 
@@ -257,9 +276,9 @@ sequenceDiagram
 
 #### Admin Access Request & Approval Flow
 
-The account page only offers an admin-access request to users whose current account role is not `admin`. The client sends `{ "action": "requestAdminAccess", "token": "<session-token>" }` to the shared GAS web app. GAS hashes the session token and matches it against the `Users` sheet, requiring that the session has not expired and that the requester is not already an admin. It gathers the configured admin email addresses from that same sheet.
+The account page only offers an admin-access request to users whose current account role is not `admin`. The client sends `{ "action": "requestAdminAccess", "token": "<session-token>" }` to the shared GAS web app. GAS hashes the session token and matches it against the `Users` sheet, requiring that the session has not expired and that the requester is not already an admin. A user can send one request per 24 hours: GAS stores the time of the last request in Script Properties (`ADMIN_REQUEST_AT_<hash of email>`) and refuses repeats with `request-pending`, which also protects the shared Gmail quota. It gathers the configured admin email addresses from the `Users` sheet.
 
-GAS generates a separate approval token, stores the requester email and a 24-hour expiry in Script Properties under a key derived from the token's hash, and emails all admins an approval button (with a plain-text link as a fallback). The approval URL calls `doGet` with `action=approveAdmin` and the token. GAS hashes the supplied token to locate the stored request, acquires a script lock, checks that the request exists and has not expired, and changes the matching user's role in the `Users` sheet to `admin`. It then deletes the request property so the link cannot be used again. Invalid, expired, missing-user, and already-used links do not change any account role.
+GAS generates a separate approval token, stores the requester email and a 24-hour expiry in Script Properties under a key derived from the token's hash, and emails all admins a link to the site's `#/admin/approve?token=…` page. That page is behind an admin-only route, so an admin who is not signed in is sent to the login page and returned there afterwards. Opening the page only reads the request (`getAdminApproval`) to show who is asking. The role changes when the admin presses **Approve**, which POSTs `approveAdmin` with both the approval token and the admin's session token. GAS checks the admin session, acquires a script lock, checks that the request exists and has not expired, and changes the matching user's role in the `Users` sheet to `admin`. It then deletes the request property so the link cannot be used again. Invalid, expired, missing-user, and already-used links do not change any account role, and neither does a link scanner opening the page.
 
 Admins can also run user cleanup from the account page. The client sends `{ "action": "cleanupUsers", "token": "<session-token>" }`; GAS verifies the active admin session and removes non-admin rows from the `Users` sheet. Accounts with a session expiry later than 24 hours ago are preserved, including active sessions and sessions that expired within the last 24 hours. Admin accounts are never removed. Non-admin rows with a missing or invalid session expiry are removed.
 
@@ -277,26 +296,30 @@ sequenceDiagram
     User->>App: Selects "Request administrator access"
     App->>GAS: POST {action: requestAdminAccess, token}
     GAS->>Sheet: Hash token and find active user session
-    alt Missing, invalid, expired, or already-admin session
-        GAS-->>App: Return error without sending email
+    alt Missing, invalid, expired, or already-admin session, or a request in the last 24 hours
+        GAS-->>App: Return error code without sending email
     else Valid non-admin session
         GAS->>Sheet: Read configured admin accounts
         alt No admin accounts configured
             GAS-->>App: Return configuration error
         else Admin recipients found
             GAS->>Props: Store requester email and 24-hour expiry under hashed approval-token key
-            GAS->>Mail: Email all admins with one-time approval link
-            Mail-->>Admin: Admin access request and approval button
+            GAS->>Mail: Email all admins a link to #/admin/approve?token=...
+            Mail-->>Admin: Admin access request and review link
             GAS-->>App: Return request sent
-            Admin->>GAS: GET ?action=approveAdmin&token=...
-            GAS->>GAS: Acquire script lock and hash approval token
+            Admin->>App: Open link, sign in as admin if needed
+            App->>GAS: POST {action: getAdminApproval, token, approvalToken}
+            GAS-->>App: Requester email and expiry
+            Admin->>App: Press "Approve admin access"
+            App->>GAS: POST {action: approveAdmin, token, approvalToken}
+            GAS->>GAS: Check admin session, acquire script lock, hash approval token
             GAS->>Props: Find pending approval and verify expiry
             alt Token missing, expired, or already used
-                GAS-->>Admin: Render invalid/expired link response
+                GAS-->>App: Return approval-invalid or approval-expired
             else Valid pending approval
                 GAS->>Sheet: Find requester and set role to admin
                 GAS->>Props: Delete pending approval
-                GAS-->>Admin: Render approval confirmation
+                GAS-->>App: Return success; page shows confirmation
             end
         end
     end

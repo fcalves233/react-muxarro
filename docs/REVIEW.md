@@ -29,6 +29,8 @@ Twelve problems that cause wrong behaviour today or leave a security hole, highe
 | 11 | Medium | `AuthPage.jsx:40`, `AccountPage.jsx:38` | Server messages (English only) and internal codes such as `invalid-response` are shown to users as-is, so Portuguese visitors see English or code words. | Map server error codes to keys in `copy.jsx`. |
 | 12 | Low | `HomePage.jsx:36` | Share falls back to `navigator.clipboard.writeText`, which is missing on non-HTTPS and some in-app browsers and throws an unhandled rejection. | Wrap it in `try` and show the URL to copy by hand on failure. |
 
+**Status (24 December 2026):** #2 to #12 are fixed on branch `tech_debt_and_bugs_report_resolve`. #1 (password hashing) is still open. The #6 captcha and the #3 `List-Unsubscribe` header were left out on purpose; the hourly signup cap and the server-side checks cover the abuse case for now. The Apps Script changes take effect only once they are pasted into the editor and deployed as a new version.
+
 The vote is on 16 December 2026. After 19:30 that day the countdown switches to "The vote took place", but the hero, intro and event block still invite people to attend. The post-vote copy needs writing.
 
 ## Bad patterns and code quality
@@ -131,18 +133,19 @@ Do the first group before the next broadcast; each item is small. Numbers in bra
 ### Now (under an hour each)
 
 - [ ] Untrack `node_modules/` and `.env.local` (`git rm -r --cached`), commit.
-- [ ] Replace the subject regex with a "Send as test" checkbox [4].
-- [ ] Add a confirm step to the admin-approval and unsubscribe GET links [2, 3].
+- [x] Replace the subject regex with a "Send as test" checkbox [4].
+- [x] Add a confirm step to the admin-approval and unsubscribe GET links [2, 3].
 - [ ] Write post-vote copy for 17 December onward.
 - [x] Add `CLAUDE.md` with the rules and design tokens.
 
 ### Next (this month)
 
 - [ ] Salted, iterated password hashing with rehash on login [1].
-- [ ] Drop `no-cors` and show the server's real result [5].
-- [ ] Server-side email validation, dedupe, one trigger and a captcha for subscribe [6, 9].
-- [ ] Rate-limit admin requests; block overlapping broadcasts [7, 8].
-- [ ] `LanguageProvider`, `useDocumentMeta`, one `api.js` client, expiry-aware auth [10, 11].
+- [x] Drop `no-cors` and show the server's real result [5].
+- [x] Server-side email validation, dedupe, one trigger and an hourly cap for subscribe [6, 9]. Captcha still to do.
+- [x] Rate-limit admin requests; block overlapping broadcasts [7, 8].
+- [x] One `api.js` client, expiry-aware auth, translated server errors [10, 11].
+- [ ] `LanguageProvider`, `useDocumentMeta`.
 - [ ] CI: lint, build on PRs, fail on missing env var; ignore `google_scripts/` in oxlint.
 - [ ] `.claude/settings.json` permissions and a post-edit lint hook.
 

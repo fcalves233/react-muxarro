@@ -7,7 +7,7 @@ function handleSignup(email, password) {
 
   if (!isValidEmail(sanitizedEmail) || sanitizedPassword.length < 8 || sanitizedPassword.length > 128) {
     console.warn("[SIGNUP FAILURE] Invalid email or password requirements not met.");
-    return responseJSON({ status: "error", message: "Enter a valid email and a password between 8 and 128 characters." });
+    return errorJSON("invalid-signup", "Enter a valid email and a password between 8 and 128 characters.");
   }
 
   let lock;
@@ -15,13 +15,13 @@ function handleSignup(email, password) {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!sheet) {
       console.error("[CRITICAL ERROR] 'Users' tab is missing from the Google Sheet.");
-      return responseJSON({ status: "error", message: "Database configuration error." });
+      return errorJSON("server-error", "Database configuration error.");
     }
 
     lock = LockService.getScriptLock();
     if (!lock.tryLock(10000)) {
       console.warn("[SIGNUP WARNING] Could not acquire a lock to register a user.");
-      return responseJSON({ status: "error", message: "Registration is busy. Please try again." });
+      return errorJSON("busy", "Registration is busy. Please try again.");
     }
 
     let lastRow = sheet.getLastRow();
@@ -38,7 +38,7 @@ function handleSignup(email, password) {
 
       if (emailExists) {
         console.warn("[SIGNUP FAILURE] Duplicate registration attempted:", sanitizedEmail);
-        return responseJSON({ status: "error", message: "An account with this email already exists." });
+        return errorJSON("account-exists", "An account with this email already exists.");
       }
     }
 
@@ -54,7 +54,7 @@ function handleSignup(email, password) {
     });
   } catch (err) {
     console.error("[SIGNUP SYSTEM ERROR] Exception during registration for " + sanitizedEmail + ":", err.stack || err.toString());
-    return responseJSON({ status: "error", message: "Error writing to database." });
+    return errorJSON("server-error", "Error writing to database.");
   } finally {
     if (lock) lock.releaseLock();
   }
@@ -68,14 +68,14 @@ function handleLogin(email, password) {
 
   if (!sanitizedEmail || !password) {
     console.warn("[LOGIN FAILURE] Missing credentials in request.");
-    return responseJSON({ status: "error", message: "Email and password are required." });
+    return errorJSON("missing-credentials", "Email and password are required.");
   }
 
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!sheet) {
       console.error("[CRITICAL ERROR] 'Users' tab is missing from the Google Sheet.");
-      return responseJSON({ status: "error", message: "Database configuration error." });
+      return errorJSON("server-error", "Database configuration error.");
     }
 
     const rows = sheet.getDataRange().getValues();
@@ -99,14 +99,14 @@ function handleLogin(email, password) {
         }
 
         console.warn("[LOGIN FAILURE] Password mismatch for user:", sanitizedEmail);
-        return responseJSON({ status: "error", message: "Invalid email or password." });
+        return errorJSON("invalid-credentials", "Invalid email or password.");
       }
     }
 
     console.warn("[LOGIN FAILURE] User email not found in sheet:", sanitizedEmail);
-    return responseJSON({ status: "error", message: "Invalid email or password." });
+    return errorJSON("invalid-credentials", "Invalid email or password.");
   } catch (err) {
     console.error("[LOGIN SYSTEM ERROR] Exception during login processing for " + sanitizedEmail + ":", err.stack || err.toString());
-    return responseJSON({ status: "error", message: "Error reading database." });
+    return errorJSON("server-error", "Error reading database.");
   }
 }

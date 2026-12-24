@@ -9,6 +9,8 @@ import { copy } from '../i18n/copy.jsx'
 function HomePage() {
   const [language, setLanguage] = useState('pt')
   const [copied, setCopied] = useState(false)
+  // Shown when neither the share sheet nor the clipboard is available.
+  const [manualCopyUrl, setManualCopyUrl] = useState('')
   const t = copy[language]
 
   useEffect(() => {
@@ -33,9 +35,14 @@ function HomePage() {
       return
     }
 
-    await navigator.clipboard.writeText(shareData.url)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2400)
+    try {
+      // Missing on plain HTTP and in some in-app browsers.
+      await navigator.clipboard.writeText(shareData.url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2400)
+    } catch {
+      setManualCopyUrl(shareData.url)
+    }
   }
 
   return (
@@ -119,6 +126,12 @@ function HomePage() {
               {t.instagram}
             </a>
           </div>
+          {manualCopyUrl && (
+            <label className="share-manual-copy">
+              {t.copyFallback}
+              <input type="text" readOnly value={manualCopyUrl} onFocus={(event) => event.target.select()} autoFocus />
+            </label>
+          )}
           <p className="share-tags">{t.shareTags}</p>
         </div>
       </section>

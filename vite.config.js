@@ -5,4 +5,27 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   base: '/',
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'frontend',
+          include: ['src/**/*.test.{js,jsx}'],
+          environment: 'jsdom',
+          setupFiles: ['src/test/setup.js'],
+          // A fixed URL so tests never depend on a local .env file. fetch is
+          // stubbed in every test; an unmocked call fails (see setup.js).
+          env: { VITE_NEWSLETTER_SCRIPT_URL: 'https://api.test/exec' },
+        },
+      },
+      {
+        test: {
+          name: 'apps-script',
+          include: ['tests/apps-script/**/*.test.js'],
+          environment: 'node',
+        },
+      },
+    ],
+  },
 })

@@ -1,15 +1,17 @@
 $kind: http-request
-name: Broadcast - Valid
+name: Broadcast - Valid (test subscribers only)
 order: 4000
 url: 'https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec'
 method: POST
 headers:
-  Content-Type: application/json
+  Content-Type: text/plain;charset=utf-8
 body:
   type: json
   content: |-
     {
       "action": "broadcast",
+      "token": "{{adminToken}}",
+      "isTest": true,
       "subject": "Test Campaign",
       "body": "<h1>Hello</h1><p>This is a test broadcast.</p>"
     }
@@ -21,12 +23,12 @@ scripts:
         pm.response.to.have.status(200);
       });
 
-      pm.test("Response body has status equal to 'success'", function () {
+      pm.test("Broadcast started, or refused because one is still running", function () {
         var jsonData = pm.response.json();
-        pm.expect(jsonData.status).to.eql("success");
-      });
-
-      pm.test("Response body message contains 'Broadcast initiated'", function () {
-        var jsonData = pm.response.json();
-        pm.expect(jsonData.message).to.include("Broadcast initiated");
+        if (jsonData.status === "error") {
+          pm.expect(jsonData.code).to.be.oneOf(["broadcast-active", "no-recipients"]);
+        } else {
+          pm.expect(jsonData.status).to.eql("success");
+          pm.expect(jsonData).to.have.property("recipients");
+        }
       });

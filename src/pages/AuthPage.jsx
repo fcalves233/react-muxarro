@@ -1,27 +1,35 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { copy } from '../i18n/copy.jsx'
+import { errorMessage } from '../i18n/errors.js'
 
 function AuthPage({ mode }) {
   const [language, setLanguage] = useState('pt')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { isAuthenticated, isConfigured, login, signup } = useAuth()
+  const { isAuthenticated, isConfigured, sessionExpired, login, signup } = useAuth()
   const location = useLocation()
-  const navigate = useNavigate()
   const page = copy[language].authPages
   const isSignup = mode === 'signup'
   const content = page[mode]
 
-  if (isAuthenticated) return <Navigate to="/account" replace />
+  // Return to the page that sent the user here. Keep the query string: the admin
+  // approval page carries its token there.
+  const from = location.state?.from
+  const destination = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//')
+    ? from.pathname + (from.search ?? '')
+    : '/account'
+
+  // Also handles the redirect right after a successful login or signup.
+  if (isAuthenticated) return <Navigate to={destination} replace />
 
   async function handleSubmit(event) {
     event.preventDefault()
-    setError('')
+    setError(null)
     setIsSubmitting(true)
 
     try {
@@ -30,14 +38,8 @@ function AuthPage({ mode }) {
       } else {
         await login(email, password)
       }
-
-      const returnPath = location.state?.from?.pathname
-      const destination = returnPath?.startsWith('/') && !returnPath.startsWith('//')
-        ? returnPath
-        : '/account'
-      navigate(destination, { replace: true })
     } catch (requestError) {
-      setError(requestError.message || page.failed)
+      setError(requestError)
     } finally {
       setIsSubmitting(false)
     }
@@ -79,7 +81,8 @@ function AuthPage({ mode }) {
           maxLength={128}
         />
         {!isConfigured && <p className="newsletter-notice newsletter-notice-failed" role="status">{page.notConfigured}</p>}
-        {error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{error}</p>}
+        {sessionExpired && !error && <p className="newsletter-notice" role="status">{copy[language].errors['session-invalid']}</p>}
+        {error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, error)}</p>}
         <button className="button button-coral newsletter-submit" type="submit" disabled={isSubmitting || !isConfigured}>
           {isSubmitting ? page.sending : content.submit}
           <span aria-hidden="true">↗</span>

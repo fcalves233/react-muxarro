@@ -2,17 +2,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { errorMessage } from '../i18n/errors.js'
 
 function AccountPage() {
   const [language, setLanguage] = useState('pt')
-  const [isRequestingAdmin, setIsRequestingAdmin] = useState(false)
-  const [adminRequestStatus, setAdminRequestStatus] = useState('')
-  const [adminRequestError, setAdminRequestError] = useState('')
-  const [isCleaningUsers, setIsCleaningUsers] = useState(false)
-  const [cleanupStatus, setCleanupStatus] = useState('')
-  const [cleanupError, setCleanupError] = useState('')
-  const { user, logout, requestAdminAccess, cleanupUsers } = useAuth()
+  const adminRequest = useRequest()
+  const cleanup = useRequest()
+  const { user, isAdmin, logout, requestAdminAccess, cleanupUsers } = useAuth()
   const navigate = useNavigate()
   const page = copy[language].authPages
 
@@ -21,48 +19,9 @@ function AccountPage() {
     navigate('/login', { replace: true })
   }
 
-  async function handleAdminRequest() {
-    setIsRequestingAdmin(true)
-    setAdminRequestStatus('')
-    setAdminRequestError('')
-
-    try {
-      await requestAdminAccess()
-      setAdminRequestStatus(page.adminRequestSent)
-    } catch (error) {
-      if (error.message === 'not-configured') {
-        setAdminRequestError(page.notConfigured)
-      } else if (error.message === 'session-expired') {
-        setAdminRequestError(page.sessionExpired)
-      } else {
-        setAdminRequestError(error.message)
-      }
-    } finally {
-      setIsRequestingAdmin(false)
-    }
-  }
-
-  async function handleCleanupUsers() {
+  function handleCleanupUsers() {
     if (!window.confirm(page.cleanupConfirmation)) return
-
-    setIsCleaningUsers(true)
-    setCleanupStatus('')
-    setCleanupError('')
-
-    try {
-      const result = await cleanupUsers()
-      setCleanupStatus(page.cleanupComplete(result.deletedCount, result.preservedCount))
-    } catch (error) {
-      if (error.message === 'not-configured') {
-        setCleanupError(page.notConfigured)
-      } else if (error.message === 'session-expired') {
-        setCleanupError(page.sessionExpired)
-      } else {
-        setCleanupError(error.message)
-      }
-    } finally {
-      setIsCleaningUsers(false)
-    }
+    cleanup.run(cleanupUsers)
   }
 
   return (
@@ -81,32 +40,36 @@ function AccountPage() {
         <div><dt>{page.emailLabel}</dt><dd>{user.email}</dd></div>
         <div><dt>{page.roleLabel}</dt><dd>{user.role}</dd></div>
       </dl>
-      {user.role.toLowerCase() !== 'admin' && (
+      {!isAdmin && (
         <>
           <button
             className="button button-newsletter newsletter-submit"
             type="button"
-            onClick={handleAdminRequest}
-            disabled={isRequestingAdmin || Boolean(adminRequestStatus)}
+            onClick={() => adminRequest.run(requestAdminAccess)}
+            disabled={adminRequest.isSending || adminRequest.isDone}
           >
-            {isRequestingAdmin ? page.sending : page.requestAdmin}
+            {adminRequest.isSending ? page.sending : page.requestAdmin}
           </button>
-          {adminRequestStatus && <p className="newsletter-notice" role="status">{adminRequestStatus}</p>}
-          {adminRequestError && <p className="newsletter-notice newsletter-notice-failed" role="alert">{adminRequestError}</p>}
+          {adminRequest.isDone && <p className="newsletter-notice" role="status">{page.adminRequestSent}</p>}
+          {adminRequest.error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, adminRequest.error)}</p>}
         </>
       )}
-      {user.role.toLowerCase() === 'admin' && (
+      {isAdmin && (
         <>
           <button
             className="button button-newsletter newsletter-submit"
             type="button"
             onClick={handleCleanupUsers}
-            disabled={isCleaningUsers}
+            disabled={cleanup.isSending}
           >
-            {isCleaningUsers ? page.sending : page.cleanupUsers}
+            {cleanup.isSending ? page.sending : page.cleanupUsers}
           </button>
-          {cleanupStatus && <p className="newsletter-notice" role="status">{cleanupStatus}</p>}
-          {cleanupError && <p className="newsletter-notice newsletter-notice-failed" role="alert">{cleanupError}</p>}
+          {cleanup.isDone && (
+            <p className="newsletter-notice" role="status">
+              {page.cleanupComplete(cleanup.result.deletedCount, cleanup.result.preservedCount)}
+            </p>
+          )}
+          {cleanup.error && <p className="newsletter-notice newsletter-notice-failed" role="alert">{errorMessage(language, cleanup.error)}</p>}
         </>
       )}
       <button className="button button-coral newsletter-submit" type="button" onClick={handleLogout}>

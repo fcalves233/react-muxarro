@@ -1,107 +1,117 @@
-function isAuthorizedAdmin(token) {
-  if (typeof token !== "string" || !token) return false;
+const ADMIN_REQUEST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Returns the user whose live session matches the token, or null.
+ */
+function findSessionUser(token) {
+  if (typeof token !== "string" || !token) return null;
 
   const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
   if (!usersSheet) {
     console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-    return false;
+    return null;
   }
 
   const tokenHash = hashAuthSessionToken(token);
   const rows = usersSheet.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
-    const role = rows[i][2];
-    const storedTokenHash = rows[i][3];
-    const expiresAt = rows[i][4];
-    if (
-      storedTokenHash === tokenHash
-      && String(role).toLowerCase() === "admin"
-      && Number(expiresAt) > Date.now()
-    ) {
-      return true;
+    if (rows[i][3] === tokenHash && Number(rows[i][4]) > Date.now()) {
+      return {
+        email: String(rows[i][0]).trim().toLowerCase(),
+        role: String(rows[i][2]).trim().toLowerCase()
+      };
     }
   }
 
-  return false;
+  return null;
+}
+
+/**
+ * Returns an error reply when the token is not a live admin session, or null when it is.
+ * `session-invalid` tells the frontend to sign the user out.
+ */
+function requireAdmin(token) {
+  const user = findSessionUser(token);
+  if (!user) {
+    return errorJSON("session-invalid", "A valid session is required.");
+  }
+  if (user.role !== "admin") {
+    return errorJSON("not-admin", "Administrator authentication is required.");
+  }
+  return null;
 }
 
 function requestAdminAccess(token) {
   const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
   if (!usersSheet) {
     console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-    return responseJSON({ status: "error", message: "Database configuration error." });
+    return errorJSON("server-error", "Database configuration error.");
   }
 
-  if (typeof token !== "string" || !token) {
-    console.warn("[ADMIN ACCESS REQUEST FAILURE] Missing session token.");
-    return responseJSON({ status: "error", message: "A valid user session is required." });
+  const requester = findSessionUser(token);
+  if (!requester) {
+    console.warn("[ADMIN ACCESS REQUEST FAILURE] Invalid or expired session.");
+    return errorJSON("session-invalid", "A valid user session is required.");
   }
 
-  const tokenHash = hashAuthSessionToken(token);
+  if (requester.role === "admin") {
+    console.warn("[ADMIN ACCESS REQUEST FAILURE] An admin attempted to request admin access:", requester.email);
+    return errorJSON("already-admin", "Your account already has administrator access.");
+  }
+
+  const properties = PropertiesService.getScriptProperties();
+  const cooldownKey = "ADMIN_REQUEST_AT_" + computeSha256(requester.email);
+  const lastRequestAt = Number(properties.getProperty(cooldownKey));
+  if (Number.isFinite(lastRequestAt) && Date.now() - lastRequestAt < ADMIN_REQUEST_COOLDOWN_MS) {
+    console.warn("[ADMIN ACCESS REQUEST FAILURE] Repeat request within 24 hours:", requester.email);
+    return errorJSON("request-pending", "You already requested admin access in the last 24 hours.");
+  }
+
   const rows = usersSheet.getDataRange().getValues();
-  let requesterEmail = "";
   const adminEmails = [];
-
   for (let i = 1; i < rows.length; i++) {
     const email = String(rows[i][0]).trim().toLowerCase();
-    const role = String(rows[i][2]).trim().toLowerCase();
-    const storedTokenHash = rows[i][3];
-    const expiresAt = Number(rows[i][4]);
-
-    if (storedTokenHash === tokenHash && expiresAt > Date.now()) {
-      requesterEmail = email;
-      if (role === "admin") {
-        console.warn("[ADMIN ACCESS REQUEST FAILURE] An admin attempted to request admin access:", email);
-        return responseJSON({ status: "error", message: "Your account already has administrator access." });
-      }
-    }
-
-    if (role === "admin" && isValidEmail(email)) {
+    if (String(rows[i][2]).trim().toLowerCase() === "admin" && isValidEmail(email)) {
       adminEmails.push(email);
     }
   }
 
-  if (!requesterEmail) {
-    console.warn("[ADMIN ACCESS REQUEST FAILURE] Invalid or expired session.");
-    return responseJSON({ status: "error", message: "A valid user session is required." });
-  }
-
   if (adminEmails.length === 0) {
     console.error("[ADMIN ACCESS REQUEST FAILURE] No administrator accounts are configured.");
-    return responseJSON({ status: "error", message: "No administrator accounts are configured." });
+    return errorJSON("no-admins", "No administrator accounts are configured.");
   }
 
   const uniqueAdminEmails = Array.from(new Set(adminEmails));
   const approvalToken = Utilities.getUuid();
   const approvalExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
   const approvalPropertyKey = "ADMIN_APPROVAL_" + hashAuthSessionToken(approvalToken);
-  const properties = PropertiesService.getScriptProperties();
 
   try {
     properties.setProperty(approvalPropertyKey, JSON.stringify({
-      email: requesterEmail,
+      email: requester.email,
       expiresAt: approvalExpiresAt
     }));
 
-    const approvalUrl = WEB_APP_URL + "?action=approveAdmin&token=" + encodeURIComponent(approvalToken);
+    const approvalUrl = adminApprovalPageUrl(approvalToken);
     const htmlBody = [
-      "<p>The user <strong>" + escapeHtml(requesterEmail) + "</strong> requested admin access.</p>",
-      '<p><a href="' + approvalUrl + '" style="display:inline-block;padding:12px 20px;background:#203b32;color:#f7f5ed;text-decoration:none;border-radius:3px;">Approve admin access</a></p>',
-      "<p>This one-time approval link expires in 24 hours.</p>"
+      "<p>The user <strong>" + escapeHtml(requester.email) + "</strong> requested admin access.</p>",
+      '<p><a href="' + escapeHtml(approvalUrl) + '" style="display:inline-block;padding:12px 20px;background:#203b32;color:#f7f5ed;text-decoration:none;border-radius:3px;">Review the request</a></p>',
+      "<p>Sign in as an administrator to approve it. The link expires in 24 hours.</p>"
     ].join("");
 
     GmailApp.sendEmail(
       uniqueAdminEmails.join(","),
       "Admin access request",
-      "The user " + requesterEmail + " requested admin access.\n\nApprove within 24 hours: " + approvalUrl,
+      "The user " + requester.email + " requested admin access.\n\nSign in as an administrator and review it within 24 hours: " + approvalUrl,
       { htmlBody: htmlBody }
     );
-    console.info("[ADMIN ACCESS REQUEST] Notification sent for:", requesterEmail);
+    properties.setProperty(cooldownKey, String(Date.now()));
+    console.info("[ADMIN ACCESS REQUEST] Notification sent for:", requester.email);
     return responseJSON({ status: "success", message: "Admin access request sent." });
   } catch (error) {
     properties.deleteProperty(approvalPropertyKey);
-    console.error("[ADMIN ACCESS REQUEST ERROR] Could not notify admins for " + requesterEmail + ":", error.stack || error.toString());
-    return responseJSON({ status: "error", message: "Could not notify administrators. Please try again later." });
+    console.error("[ADMIN ACCESS REQUEST ERROR] Could not notify admins for " + requester.email + ":", error.stack || error.toString());
+    return errorJSON("server-error", "Could not notify administrators. Please try again later.");
   }
 }
 
@@ -109,19 +119,20 @@ function cleanupUsers(token) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) {
     console.warn("[USER CLEANUP WARNING] Could not acquire cleanup lock.");
-    return responseJSON({ status: "error", message: "User cleanup is busy. Please try again." });
+    return errorJSON("busy", "User cleanup is busy. Please try again.");
   }
 
   try {
-    if (!isAuthorizedAdmin(token)) {
+    const authError = requireAdmin(token);
+    if (authError) {
       console.warn("[USER CLEANUP FAILURE] Unauthorized cleanup request.");
-      return responseJSON({ status: "error", message: "Administrator authentication is required." });
+      return authError;
     }
 
     const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!usersSheet) {
       console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-      return responseJSON({ status: "error", message: "Database configuration error." });
+      return errorJSON("server-error", "Database configuration error.");
     }
 
     const rows = usersSheet.getDataRange().getValues();
@@ -151,41 +162,80 @@ function cleanupUsers(token) {
     });
   } catch (error) {
     console.error("[USER CLEANUP ERROR] Could not remove non-admin users:", error.stack || error.toString());
-    return responseJSON({ status: "error", message: "Could not clean up users." });
+    return errorJSON("server-error", "Could not clean up users.");
   } finally {
     lock.releaseLock();
   }
 }
 
-function approveAdminAccess(token) {
-  if (typeof token !== "string" || !token) {
-    return HtmlService.createHtmlOutput("<h2>Invalid approval link</h2>");
+/**
+ * Reads a pending approval. Returns { key, approval } or { error }.
+ */
+function readAdminApproval(approvalToken) {
+  if (typeof approvalToken !== "string" || !approvalToken) {
+    return { error: errorJSON("approval-invalid", "Invalid approval link.") };
+  }
+
+  const properties = PropertiesService.getScriptProperties();
+  const key = "ADMIN_APPROVAL_" + hashAuthSessionToken(approvalToken);
+  const stored = properties.getProperty(key);
+  if (!stored) {
+    return { error: errorJSON("approval-invalid", "This approval link is invalid or has already been used.") };
+  }
+
+  const approval = JSON.parse(stored);
+  if (!approval.email || Number(approval.expiresAt) <= Date.now()) {
+    properties.deleteProperty(key);
+    return { error: errorJSON("approval-expired", "This approval link has expired.") };
+  }
+
+  return { key: key, approval: approval };
+}
+
+/**
+ * Lets the site's approval page show who is asking before the admin confirms.
+ */
+function getAdminApproval(approvalToken, token) {
+  const authError = requireAdmin(token);
+  if (authError) return authError;
+
+  const result = readAdminApproval(approvalToken);
+  if (result.error) return result.error;
+
+  return responseJSON({
+    status: "success",
+    email: result.approval.email,
+    expiresAt: Number(result.approval.expiresAt)
+  });
+}
+
+/**
+ * Grants the admin role. Called by POST from the site's approval page, by a
+ * signed-in admin, so an email link scanner cannot approve a request.
+ */
+function approveAdminAccess(approvalToken, token) {
+  const authError = requireAdmin(token);
+  if (authError) {
+    console.warn("[ADMIN APPROVAL FAILURE] Approval attempted without an admin session.");
+    return authError;
   }
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) {
     console.warn("[ADMIN APPROVAL WARNING] Could not acquire approval lock.");
-    return HtmlService.createHtmlOutput("<h2>Approval is busy. Please try again.</h2>");
+    return errorJSON("busy", "Approval is busy. Please try again.");
   }
 
   const properties = PropertiesService.getScriptProperties();
-  const propertyKey = "ADMIN_APPROVAL_" + hashAuthSessionToken(token);
   try {
-    const storedApproval = properties.getProperty(propertyKey);
-    if (!storedApproval) {
-      return HtmlService.createHtmlOutput("<h2>This approval link is invalid or has already been used.</h2>");
-    }
-
-    const approval = JSON.parse(storedApproval);
-    if (!approval.email || Number(approval.expiresAt) <= Date.now()) {
-      properties.deleteProperty(propertyKey);
-      return HtmlService.createHtmlOutput("<h2>This approval link has expired.</h2>");
-    }
+    const result = readAdminApproval(approvalToken);
+    if (result.error) return result.error;
+    const approval = result.approval;
 
     const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!usersSheet) {
       console.error("[AUTH SYSTEM ERROR] 'Users' tab is missing from the Google Sheet.");
-      return HtmlService.createHtmlOutput("<h2>Database configuration error.</h2>");
+      return errorJSON("server-error", "Database configuration error.");
     }
 
     const rows = usersSheet.getDataRange().getValues();
@@ -195,20 +245,18 @@ function approveAdminAccess(token) {
           usersSheet.getRange(i + 1, 3).setValue("admin");
         }
 
-        properties.deleteProperty(propertyKey);
+        properties.deleteProperty(result.key);
         console.info("[ADMIN APPROVAL SUCCESS] Administrator access approved for:", approval.email);
-        return HtmlService.createHtmlOutput(
-          "<h2>Admin access approved</h2><p>" + escapeHtml(approval.email) + " now has administrator access.</p>"
-        );
+        return responseJSON({ status: "success", email: approval.email });
       }
     }
 
-    properties.deleteProperty(propertyKey);
+    properties.deleteProperty(result.key);
     console.warn("[ADMIN APPROVAL FAILURE] Requesting account no longer exists:", approval.email);
-    return HtmlService.createHtmlOutput("<h2>The requesting account could not be found.</h2>");
+    return errorJSON("account-missing", "The requesting account could not be found.");
   } catch (error) {
     console.error("[ADMIN APPROVAL ERROR] Could not process approval:", error.stack || error.toString());
-    return HtmlService.createHtmlOutput("<h2>Could not process approval. Please try again.</h2>");
+    return errorJSON("server-error", "Could not process approval. Please try again.");
   } finally {
     lock.releaseLock();
   }
@@ -224,10 +272,7 @@ function escapeHtml(value) {
 }
 
 function hashAuthSessionToken(token) {
-  const rawHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token));
-  return rawHash.map(function(b) {
-    return (b < 0 ? b + 256 : b).toString(16).padStart(2, "0");
-  }).join("");
+  return computeSha256(token);
 }
 
 function isValidEmail(email) {

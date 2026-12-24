@@ -1,23 +1,17 @@
-name: Deploy to GitHub Pages
+name: Check and deploy
 
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
-    # Put [skip-deploy] in the latest pushed commit's message to skip deploying it.
-    if: ${{ !contains(github.event.head_commit.message, '[skip-deploy]') }}
+  check:
+    name: Lint, test and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +22,45 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # oxlint, then scripts/check-apps-script.mjs (shared namespace, undefined names).
+      - run: npm run lint
+
+      # Vitest: frontend (jsdom) and Apps Script (Node with faked Google services).
+      # No network: every test stubs fetch, and the backend runs in memory.
+      - run: npm test
+
+      - run: npm run build
+
+  build:
+    name: Build for GitHub Pages
+    needs: check
+    # Deploy pushes to master and manual runs only, never pull requests.
+    # Put [skip-deploy] in the latest pushed commit's message to skip deploying it.
+    if: >-
+      github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/master'
+      && !contains(github.event.head_commit.message, '[skip-deploy]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      # Without the variable the site builds with every form disabled.
+      - name: Require VITE_NEWSLETTER_SCRIPT_URL
+        env:
+          VITE_NEWSLETTER_SCRIPT_URL: ${{ vars.VITE_NEWSLETTER_SCRIPT_URL }}
+        run: |
+          if [ -z "$VITE_NEWSLETTER_SCRIPT_URL" ]; then
+            echo "::error::The repository variable VITE_NEWSLETTER_SCRIPT_URL is empty. Set it under Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
 
       - run: npm run build
         env:
@@ -40,8 +73,15 @@ jobs:
           path: dist
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

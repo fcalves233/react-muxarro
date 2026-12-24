@@ -1,3 +1,5 @@
 $kind: collection
 name: Newsletter GAS
-description: Tests for the Google Apps Script newsletter web app backend.
+description: >-
+  Tests for the Google Apps Script newsletter web app backend.
+  The broadcast requests need an `adminToken` variable: the `token` returned by a login with an admin account.

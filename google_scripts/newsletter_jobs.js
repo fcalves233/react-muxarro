@@ -96,38 +96,91 @@ function ensureSignupTrigger(afterMs) {
   }
 }
 
+function removeSignupTriggers() {
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (t.getHandlerFunction() === "processSignupBackground") {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+}
+
+/**
+ * Registers queued signups. The sheet work runs under the script lock so two
+ * runs cannot add the same person twice; emails are sent after the lock is released.
+ */
 function processSignupBackground() {
-  const props = PropertiesService.getScriptProperties();
-  const keys = props.getKeys().filter(k => k.startsWith("PENDING_SIGNUP_"));
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    // The trigger that started this run has fired but stays listed; replace it so the queue is retried.
+    console.warn("[SUBSCRIPTION WARNING] Could not acquire lock; retrying in a minute.");
+    removeSignupTriggers();
+    ensureSignupTrigger(60 * 1000);
+    return;
+  }
 
-  keys.forEach(key => {
-    const email = props.getProperty(key);
-    props.deleteProperty(key);
+  const confirmations = [];
+  try {
+    removeSignupTriggers();
 
+    const props = PropertiesService.getScriptProperties();
+    const keys = props.getKeys().filter(k => k.startsWith("PENDING_SIGNUP_"));
+    if (keys.length === 0) return;
+
+    // Keep signups queued, instead of losing them, when today's email quota is spent.
+    const quota = MailApp.getRemainingDailyQuota();
+    const batch = keys.slice(0, Math.max(0, quota));
+
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);
+    const rows = sheet.getDataRange().getValues();
+    const rowByEmail = {};
+    for (let i = 1; i < rows.length; i++) {
+      rowByEmail[String(rows[i][0]).trim().toLowerCase()] = { row: i + 1, status: rows[i][1] };
+    }
+
+    const newRows = [];
+    batch.forEach(key => {
+      const email = String(props.getProperty(key) || "").trim().toLowerCase();
+      if (!isValidEmail(email)) return;
+
+      const existing = rowByEmail[email];
+      if (existing && existing.status === "Subscribed") return;
+
+      if (existing) {
+        sheet.getRange(existing.row, 2).setValue("Subscribed");
+      } else {
+        newRows.push([email, "Subscribed", Utilities.getUuid()]);
+        rowByEmail[email] = { row: -1, status: "Subscribed" };
+      }
+      confirmations.push(email);
+    });
+
+    if (newRows.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 3).setValues(newRows);
+    }
+    // Only now drop the queue entries, so a failed write leaves them for the next run.
+    batch.forEach(key => props.deleteProperty(key));
+
+    if (keys.length > batch.length) {
+      console.warn("[SUBSCRIPTION WARNING] Email quota spent; " + (keys.length - batch.length) + " signups wait for the next run.");
+      ensureSignupTrigger(60 * 60 * 1000);
+    }
+  } catch (err) {
+    console.error("[SUBSCRIPTION SYSTEM ERROR] Failed to register subscribers:", err.stack || err.toString());
+    confirmations.length = 0;
+    ensureSignupTrigger(10 * 60 * 1000);
+  } finally {
+    lock.releaseLock();
+  }
+
+  confirmations.forEach(email => {
     try {
-      const token = Utilities.getUuid();
-      sheet.appendRow([email, "Subscribed", token]);
-
       GmailApp.sendEmail(
         email,
         "Subscription Confirmed",
         "Thank you for joining our campaign! You will receive future updates at this address."
       );
     } catch (err) {
-      console.error("[SUBSCRIPTION SYSTEM ERROR] Failed to register subscriber:", err.stack || err.toString());
-      GmailApp.sendEmail(
-        email,
-        "Subscription Issue",
-        "We received your request to join our campaign, but encountered an issue registering your email. Please try signing up again."
-      );
-    }
-  });
-
-  const triggers = ScriptApp.getProjectTriggers();
-  triggers.forEach(t => {
-    if (t.getHandlerFunction() === "processSignupBackground") {
-      ScriptApp.deleteTrigger(t);
+      console.error("[SUBSCRIPTION SYSTEM ERROR] Could not send confirmation to " + email + ":", err.stack || err.toString());
     }
   });
 }

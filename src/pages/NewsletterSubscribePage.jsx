@@ -3,10 +3,11 @@ import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { callApi, isApiConfigured } from '../api.js'
 import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 function NewsletterSubscribePage() {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const [email, setEmail] = useState('')
   const request = useRequest()
   const page = copy[language].newsletterPages
@@ -18,8 +19,6 @@ function NewsletterSubscribePage() {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={page.subscribeTitle}
       description={page.description}
       eyebrow={page.subscribeEyebrow}

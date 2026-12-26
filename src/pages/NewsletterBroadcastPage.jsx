@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 function NewsletterBroadcastPage() {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   // Test mode is an explicit choice: it used to be guessed from the subject.
@@ -29,8 +30,6 @@ function NewsletterBroadcastPage() {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={page.broadcastTitle}
       description={page.description}
       eyebrow={page.broadcastEyebrow}

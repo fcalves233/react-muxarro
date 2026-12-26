@@ -6,13 +6,13 @@ const GAP = 0.6
 function VoteResult({ result }) {
   const total = result.tally.reduce((sum, row) => sum + row.value, 0)
 
-  let start = 0
-  const segments = result.tally.map((row) => {
-    const share = (row.value / total) * 100
-    const segment = { id: row.id, share, start }
-    start += share
-    return segment
-  })
+  const percent = (value) => (value / total) * 100
+  const segments = result.tally.map((row, index) => ({
+    id: row.id,
+    share: percent(row.value),
+    // Each segment starts where the ones before it end.
+    start: percent(result.tally.slice(0, index).reduce((sum, previous) => sum + previous.value, 0)),
+  }))
 
   return (
     <div className="event vote-result">

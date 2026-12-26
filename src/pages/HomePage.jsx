@@ -1,23 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import LandscapeDrawing from '../components/LandscapeDrawing.jsx'
 import { HeaderTools, Octagon, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import VoteResult from '../components/VoteResult.jsx'
 import { instagramUrl } from '../campaign.js'
+import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 
 function HomePage() {
-  const [language, setLanguage] = useState('pt')
+  const { language, setLanguage } = useLanguage()
   const [copied, setCopied] = useState(false)
   // Shown when neither the share sheet nor the clipboard is available.
   const [manualCopyUrl, setManualCopyUrl] = useState('')
   const t = copy[language]
-
-  useEffect(() => {
-    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en'
-    document.title = t.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.description)
-  }, [language, t.description, t.title])
+  useDocumentMeta({ title: t.title, description: t.description })
 
   async function shareCampaign() {
     const shareData = {

@@ -1,17 +1,14 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { HeaderTools, SiteFooter, SiteHeader } from './SiteChrome.jsx'
 import './newsletter.css'
 
-function NewsletterPageLayout({ language, setLanguage, title, description, eyebrow, heading, intro, backHome, showLoginLink = true, children }) {
+function NewsletterPageLayout({ title, description, eyebrow, heading, intro, backHome, showLoginLink = true, children }) {
+  const { language, setLanguage } = useLanguage()
   const t = copy[language]
-
-  useEffect(() => {
-    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en'
-    document.title = title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
-  }, [description, language, title])
+  useDocumentMeta({ title, description })
 
   return (
     <main className="newsletter-page">

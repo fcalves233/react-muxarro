@@ -6,8 +6,9 @@ import { presentationDownloadUrl } from '../presentation.js'
 const scriptUrl = import.meta.env.VITE_NEWSLETTER_SCRIPT_URL?.trim()
 
 function PresentationPdfViewer({ language }) {
-  const [isNearViewport, setIsNearViewport] = useState(false)
-  const [status, setStatus] = useState('idle')
+  // Without IntersectionObserver, load straight away.
+  const [isNearViewport, setIsNearViewport] = useState(() => !('IntersectionObserver' in window))
+  const [status, setStatus] = useState(scriptUrl ? 'idle' : 'error')
   const [pdfComponents, setPdfComponents] = useState(null)
   const [pdfData, setPdfData] = useState(null)
   const [pageCount, setPageCount] = useState(0)
@@ -19,6 +20,8 @@ function PresentationPdfViewer({ language }) {
   const requestStartedRef = useRef(false)
   const slowLoadTimerRef = useRef(null)
   const t = copy[language]
+  // The request starts once the viewer is near the viewport.
+  const shownStatus = status === 'idle' && isNearViewport ? 'loading' : status
 
   function clearSlowLoadTimer() {
     window.clearTimeout(slowLoadTimerRef.current)
@@ -27,12 +30,7 @@ function PresentationPdfViewer({ language }) {
 
   useEffect(() => {
     const container = viewerRef.current
-    if (!container) return undefined
-
-    if (!('IntersectionObserver' in window)) {
-      setIsNearViewport(true)
-      return undefined
-    }
+    if (!container || !('IntersectionObserver' in window)) return undefined
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -87,31 +85,25 @@ function PresentationPdfViewer({ language }) {
   }, [pdfData, pdfComponents])
 
   useEffect(() => {
-    if (!isNearViewport || requestStartedRef.current) return undefined
+    if (!isNearViewport || !scriptUrl || requestStartedRef.current) return undefined
     requestStartedRef.current = true
 
-    if (!scriptUrl) {
-      setStatus('error')
-      return undefined
-    }
-
-    setStatus('loading')
-    setSlowLoad(false)
-    let responseReceived = false
+    // An object, so the callbacks and the cleanup share one flag.
+    const request = { settled: false }
     const callbackName = `muxarroPdfCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`
     const script = document.createElement('script')
     slowLoadTimerRef.current = window.setTimeout(() => setSlowLoad(true), 10000)
 
     function finishWithError() {
-      if (responseReceived) return
-      responseReceived = true
+      if (request.settled) return
+      request.settled = true
       clearSlowLoadTimer()
       setStatus('error')
     }
 
     window[callbackName] = (result) => {
-      if (responseReceived) return
-      responseReceived = true
+      if (request.settled) return
+      request.settled = true
 
       if (!result || typeof result.data !== 'string' || result.error) {
         clearSlowLoadTimer()
@@ -140,8 +132,8 @@ function PresentationPdfViewer({ language }) {
 
     return () => {
       clearSlowLoadTimer()
-      const requestPending = !responseReceived
-      responseReceived = true
+      const requestPending = !request.settled
+      request.settled = true
       script.remove()
 
       if (requestPending) {
@@ -179,21 +171,21 @@ function PresentationPdfViewer({ language }) {
         </div>
       </div>
 
-      {status === 'idle' && <p className="presentation-status">{t.presentationPreparing}</p>}
-      {status === 'loading' && (
+      {shownStatus === 'idle' && <p className="presentation-status">{t.presentationPreparing}</p>}
+      {shownStatus === 'loading' && (
         <div className="presentation-status presentation-loading" role="status" aria-live="polite">
           <span className="presentation-loading-spinner" aria-hidden="true" />
           <span>{t.presentationLoading}</span>
         </div>
       )}
-      {status === 'error' && (
+      {shownStatus === 'error' && (
         <p className="presentation-status" role="alert">
           {t.presentationError}
           <Link className="button button-coral" to="/presentation">{t.presentationFallback}</Link>
         </p>
       )}
 
-      {slowLoad && status === 'loading' && (
+      {slowLoad && shownStatus === 'loading' && (
         <p className="presentation-slow-message" role="status">
           {t.presentationSlow}
           <Link className="button button-coral" to="/presentation">{t.presentationFallback}</Link>

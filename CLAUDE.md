@@ -25,6 +25,9 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
 
 - All user-facing text lives in `src/i18n/copy.jsx` and must exist in BOTH `pt` and `en`.
   Portuguese (pt-PT, not pt-BR) is the default and primary language.
+- Read the language with `useLanguage()` (`src/i18n/useLanguage.js`), never local state, and set the
+  page title and description with `useDocumentMeta({ title, description })`.
+- `npm run lint` fails on warnings too (`oxlint --deny-warnings`).
 - Never hard-code a colour, font or font size in CSS: use the tokens in `src/index.css`.
   If a token is missing, add it there first.
 - Routing is `HashRouter`. In-page anchors (`#why`, `#action`, `#home`) only work because the

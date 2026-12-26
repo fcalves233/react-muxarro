@@ -1,18 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PresentationPdfViewer from '../components/PresentationPdfViewer.jsx'
 import { HeaderTools, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
+import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 
 function LearnMorePage() {
-  const [language, setLanguage] = useState(() => (document.documentElement.lang === 'en' ? 'en' : 'pt'))
+  const { language, setLanguage } = useLanguage()
   const t = copy[language]
-
-  useEffect(() => {
-    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en'
-    document.title = `${t.learnMore} | ${t.shareTitle}`
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.presentationIntro)
-  }, [language, t.learnMore, t.presentationIntro, t.shareTitle])
+  useDocumentMeta({ title: `${t.learnMore} | ${t.shareTitle}`, description: t.presentationIntro })
 
   useEffect(() => {
     window.scrollTo(0, 0)

@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
 import { callApi } from '../api.js'
 import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 /**
@@ -11,7 +11,7 @@ import { errorMessage } from '../i18n/errors.js'
  * link scanners fetch links on arrival, so only the button unsubscribes.
  */
 function UnsubscribePage() {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const request = useRequest()
@@ -25,8 +25,6 @@ function UnsubscribePage() {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={page.title}
       description={page.description}
       eyebrow={page.eyebrow}

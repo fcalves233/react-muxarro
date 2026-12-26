@@ -1,16 +1,14 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
+import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { presentationDownloadUrl, presentationPreviewUrl } from '../presentation.js'
 
 function PresentationPage() {
-  const language = document.documentElement.lang === 'pt-PT' ? 'pt' : 'en'
+  const { language } = useLanguage()
   const t = copy[language]
-
-  useEffect(() => {
-    document.title = t.projectName
-  }, [t.projectName])
+  useDocumentMeta({ title: t.projectName, description: t.presentationPageIntro })
 
   return (
     <main className="presentation-page">

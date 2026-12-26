@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 function AuthPage({ mode }) {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -47,8 +48,6 @@ function AuthPage({ mode }) {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={content.title}
       description={content.description}
       eyebrow={content.eyebrow}

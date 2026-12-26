@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 /**
@@ -11,7 +12,7 @@ import { errorMessage } from '../i18n/errors.js'
  * only reads the request; the role changes when a signed-in admin presses the button.
  */
 function AdminApprovalPage() {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const [searchParams] = useSearchParams()
   const approvalToken = searchParams.get('token')
   const { getAdminApproval, approveAdmin } = useAuth()
@@ -31,8 +32,6 @@ function AdminApprovalPage() {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={page.title}
       description={page.description}
       eyebrow={page.eyebrow}

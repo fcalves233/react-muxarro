@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, callApi, isApiConfigured } from '../api.js'
+import { AuthContext } from './useAuth.js'
 
 const SESSION_KEY = 'muxarro.auth.session'
 // setTimeout cannot wait longer than this (about 24.8 days).
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
-const AuthContext = createContext(null)
 
 function isValidSession(session) {
   return typeof session?.token === 'string'
@@ -99,10 +99,4 @@ export function AuthProvider({ children }) {
   }, [session, sessionExpired, authenticate, callWithSession, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used within an AuthProvider.')
-  return context
 }

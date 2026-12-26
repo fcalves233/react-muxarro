@@ -27,7 +27,7 @@
 - **frontend** (`src/**/*.test.{js,jsx}`, jsdom, Testing Library). `src/test/setup.js` makes any unmocked `fetch` fail. `mockApi()` in `src/test/mockApi.js` fakes the Apps Script API per action and records what was sent. `renderApp(path)` in `src/test/renderApp.jsx` renders the whole app at a route and reports the current path.
 - **apps-script** (`tests/apps-script/*.test.js`, Node). `tests/apps-script/harness.js` loads every `google_scripts/*.js` file into one `vm` context (the same shared namespace Apps Script uses) with in-memory fakes of the sheet, Script Properties, cache, locks, triggers, Gmail with a daily quota, `Utilities` and a clock you can move. Tests call the real `doPost`/`doGet` and run triggers by name. The fakes follow Google's documented behaviour, but they are not Google: quotas, real cell types and delivery still need checking after a deploy.
 
-`npm run lint` runs oxlint (config in `.oxlintrc.json`) and then `scripts/check-apps-script.mjs`. That script fails when a top-level name is defined in two Apps Script files, or when the joined files use a name nothing defines. The copy test (`src/i18n/copy.test.jsx`) fails when `pt` and `en` differ in keys or types, or when an error code has no translation.
+`npm run lint` runs oxlint with `--deny-warnings` (config in `.oxlintrc.json`), so a warning fails it too, and then `scripts/check-apps-script.mjs`. That script fails when a top-level name is defined in two Apps Script files, or when the joined files use a name nothing defines. The copy test (`src/i18n/copy.test.jsx`) fails when `pt` and `en` differ in keys or types, or when an error code has no translation.
 
 `npm run dev:mock` runs the site against `scripts/mock-api.mjs` instead of the real backend (`.env.mock` overrides `.env.local`). The mock's header comment lists the inputs that trigger each error path.
 
@@ -237,7 +237,8 @@ The system provides client-side authentication and session routing for a React S
 
 
 3. **Session Persistence & Route Guarding:**
-* **Authentication State:** Managed via `AuthContext` in React and backed up to `localStorage` (persisting user role and session token). `isAuthenticated` requires `expiresAt` to be in the future; a timer signs the user out when the 12-hour session expires, and so does any `session-invalid` reply from GAS. The login page then says the session expired and returns the user to the page they came from, query string included.
+* **Language:** `LanguageProvider` (`src/i18n/LanguageProvider.jsx`) holds the site language for every page and saves it in `localStorage` (`muxarro.language`). A first visit starts in English only when `navigator.language` is English; otherwise Portuguese. The provider sets `<html lang>`; pages read the language with `useLanguage()` and set their title and description with `useDocumentMeta({ title, description })`.
+* **Authentication State:** Managed via `AuthContext` in React (`useAuth()` lives in `src/auth/useAuth.js`) and backed up to `localStorage` (persisting user role and session token). `isAuthenticated` requires `expiresAt` to be in the future; a timer signs the user out when the 12-hour session expires, and so does any `session-invalid` reply from GAS. The login page then says the session expired and returns the user to the page they came from, query string included.
 * **Security Boundary:** Client-side route guards (`ProtectedRoute`) block unauthorized UI access in the client browser. However, **all restricted data read/write calls must execute back to GAS for server-side verification** before accessing Google Sheets resources.
 
 

@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NewsletterPageLayout from '../components/NewsletterPageLayout.jsx'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import { useRequest } from '../hooks/useRequest.js'
 import { copy } from '../i18n/copy.jsx'
+import { useLanguage } from '../i18n/useLanguage.js'
 import { errorMessage } from '../i18n/errors.js'
 
 function AccountPage() {
-  const [language, setLanguage] = useState('pt')
+  const { language } = useLanguage()
   const adminRequest = useRequest()
   const cleanup = useRequest()
   const { user, isAdmin, logout, requestAdminAccess, cleanupUsers } = useAuth()
@@ -26,8 +26,6 @@ function AccountPage() {
 
   return (
     <NewsletterPageLayout
-      language={language}
-      setLanguage={setLanguage}
       title={page.account.title}
       description={page.account.description}
       eyebrow={page.account.eyebrow}

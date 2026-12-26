@@ -2,8 +2,6 @@ import { Link } from 'react-router-dom'
 import AdminBroadcastLink from './AdminBroadcastLink.jsx'
 import { copy } from '../i18n/copy.jsx'
 
-const logoSrc = `${import.meta.env.BASE_URL}logo02_muxarro.png`
-
 /** Red octagon with a white rim. Used in the header, the arguments and the footer. */
 export function Octagon({ children = 'STOP', className = '' }) {
   return <span className={`octagon ${className}`.trim()} aria-hidden="true">{children}</span>
@@ -72,5 +70,3 @@ export function SiteFooter({ language, homeHref, children }) {
     </footer>
   )
 }
-
-export { logoSrc }

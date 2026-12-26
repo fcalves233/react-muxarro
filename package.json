@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:mock": "node scripts/dev-mock.mjs",
     "build": "vite build",
-    "lint": "oxlint && node scripts/check-apps-script.mjs",
+    "lint": "oxlint --deny-warnings && node scripts/check-apps-script.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",

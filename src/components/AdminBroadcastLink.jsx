@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import { copy } from '../i18n/copy.jsx'
 
 function AdminBroadcastLink({ language }) {
-  const { user } = useAuth()
+  const { isAdmin } = useAuth()
 
-  if (user?.role?.toLowerCase() !== 'admin') return null
+  if (!isAdmin) return null
 
   return (
     <Link className="admin-broadcast-link" to="/newsletter-broadcast">

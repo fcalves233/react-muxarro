@@ -1,6 +1,6 @@
 # Repo review: open items
 
-Updated 2026-12-24 from the review of 2026-12-15. This file lists only what still needs doing; fixed
+Updated 2026-12-26 from the review of 2026-12-15. This file lists only what still needs doing; fixed
 items are removed, and the git history records how they were fixed.
 
 Each item gives where the problem is, why it matters and the fix. Items are grouped by when to do
@@ -18,30 +18,6 @@ them.
   `git rm --cached .env.local`.
 - **Require the CI check on `master`** (GitHub Settings > Branches). CI runs on every pull request, but
   direct pushes and merges are not blocked when "Lint, test and build" fails.
-
-## Next
-
-- **Captcha on subscribe** (`handleSubscribe` in `newsletter_handlers.js`). Only validation and a
-  site-wide cap of 30 signups an hour stop abuse, so a script can use up the cap and block real
-  signups for the hour. Add a captcha such as Cloudflare Turnstile: site key in the frontend, secret
-  in Script Properties, verified with `UrlFetchApp`.
-- **Language is local state on every page.** Seven pages and components call `useState('pt')`, so
-  English resets on the next page. `LearnMorePage` and `PresentationPage` read
-  `document.documentElement.lang` and compare it differently (`'en'` vs `'pt-PT'`). Add a
-  `LanguageProvider` saved in `localStorage`, defaulting from `navigator.language`.
-- **Document title and meta are set by hand in four places** (`HomePage`, `LearnMorePage`,
-  `PresentationPage`, `NewsletterPageLayout`), each also setting `<html lang>`. Add one
-  `useDocumentMeta({ title, description })` hook.
-- **Six oxlint warnings** fail nothing today: `PresentationPdfViewer.jsx` (3), `VoteResult.jsx`,
-  `SiteChrome.jsx` (the unused `logoSrc` export) and `AuthContext.jsx` (`useAuth` exported next to
-  the provider; move it to its own file). Fix them, then run `oxlint --deny-warnings` in
-  `npm run lint`.
-- **Role check outside the context.** `AdminBroadcastLink.jsx` repeats
-  `user.role.toLowerCase() !== 'admin'`; use `isAdmin` from `useAuth()`.
-- **Claude Code permissions and hook.** Add `.claude/settings.json`: allow `npm run lint`,
-  `npm test`, `npm run build`, `npm run dev:mock` and `git status/diff/log`; deny reading
-  `.env*.local`; run `oxlint` on edited files after each edit. `/fewer-permission-prompts` can
-  generate the allow list.
 
 ## Later
 
@@ -74,6 +50,10 @@ them.
 
 ### Apps Script backend
 
+- **Captcha on subscribe** (`handleSubscribe` in `newsletter_handlers.js`). Only validation and a
+  site-wide cap of 30 signups an hour stop abuse, so a script can use up the cap and block real
+  signups for the hour. Add a captcha such as Cloudflare Turnstile: site key in the frontend, secret
+  in Script Properties, verified with `UrlFetchApp`.
 - **Sheet columns are magic numbers** (`rows[i][3]`, `getRange(i + 1, 4)`) across the files; one
   added column breaks auth and broadcast. Define a column map per sheet (the layout is in
   `google_scripts/CLAUDE.md`).

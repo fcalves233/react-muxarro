@@ -27,6 +27,8 @@
 - **frontend** (`src/**/*.test.{js,jsx}`, jsdom, Testing Library). `src/test/setup.js` makes any unmocked `fetch` fail. `mockApi()` in `src/test/mockApi.js` fakes the Apps Script API per action and records what was sent. `renderApp(path)` in `src/test/renderApp.jsx` renders the whole app at a route and reports the current path.
 - **apps-script** (`tests/apps-script/*.test.js`, Node). `tests/apps-script/harness.js` loads every `google_scripts/*.js` file into one `vm` context (the same shared namespace Apps Script uses) with in-memory fakes of the sheet, Script Properties, cache, locks, triggers, Gmail with a daily quota, `Utilities` and a clock you can move. Tests call the real `doPost`/`doGet` and run triggers by name. The fakes follow Google's documented behaviour, but they are not Google: quotas, real cell types and delivery still need checking after a deploy.
 
+On Windows, start the tests from a folder written with a capital drive letter (`C:\Users\...`). From `c:\Users\...`, which some editors and shells use, Vitest loads itself twice and every file fails with "Vitest failed to find the runner". `cd C:\path\to\repo` in PowerShell or cmd fixes it.
+
 `npm run lint` runs oxlint with `--deny-warnings` (config in `.oxlintrc.json`), so a warning fails it too, and then `scripts/check-apps-script.mjs`. That script fails when a top-level name is defined in two Apps Script files, or when the joined files use a name nothing defines. The copy test (`src/i18n/copy.test.jsx`) fails when `pt` and `en` differ in keys or types, or when an error code has no translation.
 
 `npm run dev:mock` runs the site against `scripts/mock-api.mjs` instead of the real backend (`.env.mock` overrides `.env.local`). The mock's header comment lists the inputs that trigger each error path.
@@ -46,11 +48,11 @@ Every call goes through `callApi(action, payload)` in `src/api.js`. It sends JSO
 
 The `/newsletter-broadcast` page is behind an admin-only route, and GAS checks the admin session token on every broadcast. A `session-invalid` code signs the user out (see `callWithSession` in `AuthContext.jsx`).
 
-**No GET request changes state.** Email security scanners fetch links when a message arrives, so the unsubscribe and admin-approval links in emails open pages on the site (`#/unsubscribe?token=…` and `#/admin/approve?token=…`), and only a button on those pages sends the POST that acts. The GAS `doGet` handlers for `unsubscribe` and `approveAdmin` remain only for links in emails sent before this change: they show a link to the site page and change nothing. `SITE_URL` in `google_scripts/main.js` sets the site address used in emails.
+**No GET request changes state.** Email security scanners fetch links when a message arrives, so the unsubscribe and admin-approval links in emails open pages on the site (`/unsubscribe?token=…` and `/admin/approve?token=…`; emails use the older `/#/…` form, which the site redirects), and only a button on those pages sends the POST that acts. The GAS `doGet` handlers for `unsubscribe` and `approveAdmin` remain only for links in emails sent before this change: they show a link to the site page and change nothing. `SITE_URL` in `google_scripts/main.js` sets the site address used in emails.
 
 ### Presentation PDF Viewer
 
-The home page loads the presentation PDF from Google Drive through the Apps Script `presentationPdf` action, then renders it with PDF.js. The request starts only when the viewer approaches the viewport and does not block the rest of the page. If it is still loading after 10 seconds, a link opens the `#/presentation` route, which provides the Google Drive preview as a fallback.
+The home page loads the presentation PDF from Google Drive through the Apps Script `presentationPdf` action, then renders it with PDF.js. The request starts only when the viewer approaches the viewport and does not block the rest of the page. If it is still loading after 10 seconds, a link opens the `/presentation` route, which provides the Google Drive preview as a fallback.
 
 Add `google_scripts/presentation.js` to the existing Apps Script project and update its `main.js` entry point. Deploy a new web app version with **Execute as: Me** and **Who has access: Anyone**. The account deploying the script needs access to the PDF. The project already reads `VITE_NEWSLETTER_SCRIPT_URL` for the newsletter/auth endpoint; configure it to this same deployment URL before building the site. Visitors do not need direct Drive access for the Apps Script PDF viewer. The endpoint itself is public and does not authenticate callers, so use it only for PDFs intended for public access. The separate Drive preview page does require the PDF to be shared as **Anyone with the link — Viewer**.
 
@@ -63,7 +65,7 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 | Endpoint Action | HTTP Method | Payload / Params | Description |
 | :--- | :--- | :--- | :--- |
 | **Subscribe** | `POST` | `{ "action": "subscribe", "email": "..." }` | Validates and queues an email address. Duplicates get the same success reply. Capped at 30 signups an hour for the whole site. |
-| **Unsubscribe** | `POST` | `{ "action": "unsubscribe", "unsubscribeToken": "<UUID>" }` | Sent by the site's `#/unsubscribe` page after the person confirms. |
+| **Unsubscribe** | `POST` | `{ "action": "unsubscribe", "unsubscribeToken": "<UUID>" }` | Sent by the site's `/unsubscribe` page after the person confirms. |
 | **Broadcast** | `POST` | `{ "action": "broadcast", "token": "...", "subject": "...", "body": "...", "isTest": false }` | Admin only. Starts a newsletter dispatch. `isTest` comes from the "Send to test subscribers only" checkbox. Refused with `broadcast-active` while another broadcast is still sending. |
 | **Request admin access** | `POST` | `{ "action": "requestAdminAccess", "token": "..." }` | Emails the admins. One request per user per 24 hours (`request-pending`). |
 | **Read admin approval** | `POST` | `{ "action": "getAdminApproval", "token": "...", "approvalToken": "..." }` | Admin only. Returns the requester's email and the link expiry for the approval page. |
@@ -101,7 +103,11 @@ Because Google Apps Script Web Apps expose a single deployment endpoint (`/exec`
 
 ### WEB APP DETAILS
 
-https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec
+The deployment the live site uses (checked 2026-12-29):
+
+https://script.google.com/macros/s/AKfycbwjxCUyxx3HQzAnHS5F9N3zo61WtNWy80diF1u06O67d1v01OqHKjiEWE1Gdn4MsfJG/exec
+
+The `VITE_NEWSLETTER_SCRIPT_URL` repository variable (Settings > Secrets and variables > Actions > Variables) decides which one the site is built with. Update this section when a new deployment changes the address.
 
 
 ### Diagram
@@ -190,7 +196,7 @@ The system provides client-side authentication and session routing for a React S
        │             Browser Client (GitHub Pages)              │
        │                                                        │
        │   ┌────────────────┐            ┌──────────────────┐   │
-       │   │   AuthContext  │───────────►│   HashRouter     │   │
+       │   │   AuthContext  │───────────►│  BrowserRouter   │   │
        │   └───────┬────────┘            │ (Route Guards)   │   │
        │           │                     └──────────────────┘   │
        └───────────┼────────────────────────────────────────────┘
@@ -226,9 +232,10 @@ The system provides client-side authentication and session routing for a React S
 
 #### Key Technical Considerations & Constraints
 
-1. **HashRouter and Single-Page App (SPA) Routing:**
+1. **BrowserRouter and Single-Page App (SPA) Routing:**
 * **Constraint:** GitHub Pages serves static files and returns `404 Not Found` errors when directly reloading deep URL paths (e.g., `[domain.com/dashboard](https://domain.com/dashboard)`) because no server exists to map client-side routes.
-* **Implementation:** `HashRouter` formats all internal paths behind the URL hash symbol (e.g., `[domain.com/#/dashboard](https://domain.com/#/dashboard)`). Browsers evaluate everything after `#` locally without sending request paths to the GitHub server, making route transitions and page refreshes work smoothly.
+* **Implementation:** The build copies `index.html` to one file per page (`learn-more.html`, `admin/approve.html`), which Pages serves for `/learn-more` and `/admin/approve` with status 200, and to `404.html`, which it serves for any other address (`scripts/github-pages.mjs`, page list in `src/routes.js`). `BrowserRouter` then reads the path. Its `basename` is Vite's `base`: `/` in production and `/muxarro-dev/` on the dev site.
+* **Old links:** Until December 2026 the site used `HashRouter`. `LegacyHashRedirect` sends `/#/unsubscribe?token=…` and similar addresses to the real page, so links in emails already sent keep working.
 
 
 2. **CORS Protocol Handling & Preflight Avoidance:**

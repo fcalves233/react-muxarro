@@ -1,3 +1,5 @@
+import './VoteResult.css'
+
 // Circle with circumference 100, so stroke dash lengths read as percentages.
 const RADIUS = 100 / (2 * Math.PI)
 const GAP = 0.6

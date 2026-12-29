@@ -1,4 +1,4 @@
-/** Drawn fields of Casal do Muxarro (from mockups/round-1/opcao-a-cartaz.html), used behind the hero. */
+/** Drawn fields of Casal do Muxarro used behind the hero (reference: docs/design/home.png). */
 function LandscapeDrawing({ className }) {
   return (
     <svg className={className} viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

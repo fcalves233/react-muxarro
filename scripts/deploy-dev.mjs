@@ -3,7 +3,7 @@
 // Env overrides for the build go in .env.staging.local (e.g. a test VITE_NEWSLETTER_SCRIPT_URL).
 // DEV_REPO overrides the target repo URL.
 import { execSync } from 'node:child_process'
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DEV_REPO = process.env.DEV_REPO ?? 'https://github.com/fcalves233/muxarro-dev.git'
@@ -16,15 +16,17 @@ const branch = read('git rev-parse --abbrev-ref HEAD')
 const commit = read('git rev-parse --short HEAD')
 const dirty = read('git status --porcelain') ? ' (with uncommitted changes)' : ''
 
-// Relative base so the site works under /muxarro-dev/ (HashRouter handles routing).
-run('npx vite build --mode staging --base=./')
+// The dev site lives under /muxarro-dev/; the router reads the same base.
+run('npx vite build --mode staging --base=/muxarro-dev/')
 
-// Keep the dev copy out of search engines.
-const indexPath = join(DIST, 'index.html')
-writeFileSync(
-  indexPath,
-  readFileSync(indexPath, 'utf8').replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />'),
-)
+// Keep the dev copy out of search engines: index.html, 404.html and one file per page.
+for (const name of readdirSync(DIST, { recursive: true }).filter((file) => file.endsWith('.html'))) {
+  const path = join(DIST, name)
+  writeFileSync(
+    path,
+    readFileSync(path, 'utf8').replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />'),
+  )
+}
 writeFileSync(join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
 rmSync(join(DIST, 'sitemap.xml'), { force: true })
 rmSync(join(DIST, 'CNAME'), { force: true })

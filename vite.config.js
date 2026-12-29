@@ -1,9 +1,11 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { githubPages } from './scripts/github-pages.mjs'
+import { pagePaths } from './src/routes.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), githubPages(pagePaths)],
   base: '/',
   test: {
     projects: [

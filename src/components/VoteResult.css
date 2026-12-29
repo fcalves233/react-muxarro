@@ -1,0 +1,179 @@
+/* Vote result ticket on the home page: verdict, donut chart and per-party tally. */
+
+.event {
+  padding: 26px 28px 24px;
+  background: var(--red);
+  color: var(--white);
+}
+
+/* Ticket shape: round notches on both sides, in line with the dashed divider */
+.event-call {
+  position: relative;
+  padding-top: 16px;
+  border-top: 2px dashed var(--line-strong);
+  color: var(--yellow);
+  font-family: var(--display);
+  text-transform: uppercase;
+}
+
+.event-call::before,
+.event-call::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--black);
+}
+
+.event-call::before {
+  left: -42px;
+}
+
+.event-call::after {
+  right: -42px;
+}
+
+.vote-result-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.vote-verdict {
+  margin: 2px 0 0;
+  font-family: var(--display);
+  font-size: var(--text-verdict);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.vote-against {
+  --vote-colour: var(--yellow);
+}
+
+.vote-abstain {
+  --vote-colour: var(--ink-soft);
+}
+
+.vote-for {
+  --vote-colour: var(--black);
+}
+
+.vote-chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+  margin-top: 20px;
+}
+
+.vote-donut {
+  position: relative;
+  flex: none;
+  width: 150px;
+  height: 150px;
+}
+
+.vote-donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vote-donut circle {
+  fill: none;
+  stroke: var(--vote-colour);
+  stroke-width: 6;
+}
+
+.vote-donut p {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.vote-donut b {
+  font-family: var(--display);
+  font-size: var(--text-donut);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.vote-donut span {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.vote-tally {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vote-tally li {
+  display: grid;
+  grid-template-columns: 12px 2.2em 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.vote-swatch {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  background: var(--vote-colour);
+}
+
+.vote-tally b {
+  grid-row: span 2;
+  font-family: var(--display);
+  font-size: var(--text-stat);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.vote-tally-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.vote-tally-parties {
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.vote-thanks {
+  margin: 22px 0 0;
+  font-size: var(--text-callout);
+  line-height: 1.15;
+}
+
+@media (max-width: 520px) {
+  .event {
+    padding: 22px 20px;
+  }
+
+  .event-call::before {
+    left: -34px;
+  }
+
+  .event-call::after {
+    right: -34px;
+  }
+}

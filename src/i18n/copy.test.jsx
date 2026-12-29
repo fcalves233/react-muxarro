@@ -22,6 +22,16 @@ describe('copy.jsx', () => {
     expect(shape(copy.en)).toEqual(shape(copy.pt))
   })
 
+  it('is plain text: no JSX, and every mark is closed', () => {
+    for (const language of ['pt', 'en']) {
+      expect(shape(copy[language]).filter((entry) => entry.endsWith(': jsx')), language).toEqual([])
+      const texts = JSON.stringify(copy[language]).match(/"(?:[^"\\]|\\.)*"/g)
+      const open = texts.filter((text) => ['**', '=='].some((mark) => text.split(mark).length % 2 === 0)
+        || text.replaceAll('**', '').split('*').length % 2 === 0)
+      expect(open, language).toEqual([])
+    }
+  })
+
   it('has no empty strings', () => {
     for (const language of ['pt', 'en']) {
       const empty = shape(copy[language]).filter((entry) => entry.endsWith(': string'))

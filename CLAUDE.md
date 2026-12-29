@@ -16,6 +16,8 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
 - `npm test`: Vitest, no network. `frontend` project: `src/**/*.test.{js,jsx}` in jsdom.
   `apps-script` project: `tests/apps-script/`, the real backend files run in Node against faked
   Google services (`tests/apps-script/harness.js`). `npm run test:watch` while working.
+  "Vitest failed to find the runner" in every file means the folder was opened as `c:\`, not `C:\`:
+  run it from PowerShell, or `cmd //c "cd /d C:\\path\\to\\repo && npm test"` in Git Bash.
 - `npm run deploy:dev`: builds the working tree and force-pushes it to the dev Pages repo
   (uses `.env.staging.local`). Never run it without being asked.
 - Apps Script is deployed by hand from the Apps Script editor (no clasp yet). After editing
@@ -25,13 +27,20 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
 
 - All user-facing text lives in `src/i18n/copy.jsx` and must exist in BOTH `pt` and `en`.
   Portuguese (pt-PT, not pt-BR) is the default and primary language.
+- Copy is plain strings, no JSX. Longer texts may use `**bold**`, `*accent*`, `==highlight==` and `\n`,
+  shown with `<RichText>`.
 - Read the language with `useLanguage()` (`src/i18n/useLanguage.js`), never local state, and set the
   page title and description with `useDocumentMeta({ title, description })`.
 - `npm run lint` fails on warnings too (`oxlint --deny-warnings`).
 - Never hard-code a colour, font or font size in CSS: use the tokens in `src/index.css`.
-  If a token is missing, add it there first.
-- Routing is `HashRouter`. In-page anchors (`#why`, `#action`, `#home`) only work because the
-  catch-all `*` route renders `HomePage`; do not add routes with those names.
+  If a token is missing, add it there first (`src/styles.test.js` fails otherwise).
+- Styles shared by every page go in `src/App.css`; a page's or component's own styles go in a CSS file
+  next to it, imported by it.
+- Routing is `BrowserRouter` with `basename={import.meta.env.BASE_URL}`. GitHub Pages has no rewrite
+  rules, so the build writes one HTML file per page plus `404.html` (`scripts/github-pages.mjs`). A new
+  route also goes in `src/routes.js` (`src/routes.test.jsx` fails otherwise).
+- Old links use `/#/path?token=…` (sent emails, and `google_scripts/main.js` still builds them).
+  `LegacyHashRedirect` must keep sending them to the real page.
 - The only env var is `VITE_NEWSLETTER_SCRIPT_URL`. It is public (it ships in the bundle).
   Never read or print `.env*.local` files.
 - `google_scripts/*.js` share one global namespace: no imports, no npm packages. See
@@ -57,16 +66,22 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
 | `--red` | `#e3242b` | stop signs, primary buttons, text selection |
 | `--red-strong` | `#c41d23` | button hover |
 | `--yellow` | `#ffd400` | highlights, focus outline |
-| `--paper` / `--black` | `#2b2b2b` | page, header, footer (dark grey, never pure black) |
+| `--black` | `#2b2b2b` | header, footer, text on yellow (dark grey, never pure black) |
+| `--paper` | `var(--black)` | page background |
 | `--surface` | `#383838` | cards, inputs |
 | `--surface-border` | `#ffffff33` | card and input borders |
 | `--ink` | `#f2f2f2` | body text |
 | `--ink-soft` | `#c9c4b8` | secondary text |
 | `--line` | `#ffffff24` | dividers |
+| `--line-strong` | `#ffffff80` | outlined controls, ticket divider |
+
+Font sizes: `--text-2xs` to `--text-lg` (12 to 19px) for Inter, one named token per Anton heading.
 
 - Fonts: `--display` is Anton (headings, numbers, stop signs; uppercase).
-  `--ui` and `--body` are Inter 400/500/600/700.
+  `--ui` and `--body` are Inter (variable). Both are self-hosted from `@fontsource`; Anton is preloaded
+  in `index.html`.
 - The site is dark only (`color-scheme: dark`).
+- Reference picture of the home page: `docs/design/home.png`. Replace it when the design changes.
 - Motifs: red octagon stop sign with a white rim (`<Octagon>` in `SiteChrome.jsx`) and the
   drawn landscape SVG (`LandscapeDrawing.jsx`).
 - Layout: `.wrap` max width 1180px plus `--gutter` (`clamp(20px, 7vw, 88px)`) each side.

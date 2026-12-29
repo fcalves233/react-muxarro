@@ -5,6 +5,7 @@ import { HeaderTools, SiteFooter, SiteHeader } from '../components/SiteChrome.js
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
 import { useLanguage } from '../i18n/useLanguage.js'
+import './PresentationPage.css'
 
 function LearnMorePage() {
   const { language, setLanguage } = useLanguage()

@@ -4,7 +4,7 @@ import { createBackend, USERS_HEADER } from './harness.js'
 
 const sha256 = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex')
 const FORMAT = /^pbkdf2\$\d+\$[0-9a-f]{32}\$[0-9a-f]{64}$/
-const EMAIL = 'old@example.org'
+const EMAIL = 'user@example.org'
 const PASSWORD = 'palavra-passe-é-longa'
 
 let backend
@@ -14,7 +14,11 @@ beforeEach(() => {
   users = backend.addSheet('Users', [USERS_HEADER])
 })
 
-const addLegacyUser = (email = EMAIL, password = PASSWORD, role = 'user') => users.appendRow([email, sha256(password), role, '', ''])
+/** Signs up an account, then clears its session. */
+function addUser(email = EMAIL, password = PASSWORD, role = 'user') {
+  backend.signUp(email, { password, role })
+  users.rows.at(-1).splice(3, 2, '', '')
+}
 const login = (email = EMAIL, password = PASSWORD) => backend.post({ action: 'login', email, password })
 
 /** Runs `action` once, just before the backend next takes the script lock. */
@@ -51,48 +55,22 @@ describe('password hashes', () => {
     expect(login(EMAIL, 'wrong-pass')).toMatchObject({ code: 'invalid-credentials' })
   })
 
+  it('refuses a plain SHA-256 hash, the format used before salting', () => {
+    users.appendRow([EMAIL, sha256(PASSWORD), 'user', '', ''])
+    expect(login()).toMatchObject({ code: 'invalid-credentials' })
+  })
+
   it.each(['', 'pbkdf2$x$salt$hash', 'pbkdf2$0$salt$hash', 'pbkdf2$1$salt'])('refuses the malformed hash %j', (stored) => {
     users.appendRow([EMAIL, stored, 'user', '', ''])
     expect(login()).toMatchObject({ code: 'invalid-credentials' })
   })
 })
 
-describe('accounts created before salting', () => {
-  it('can log in before the migration', () => {
-    addLegacyUser()
-    expect(login()).toMatchObject({ status: 'success' })
-    expect(login(EMAIL, 'wrong-pass')).toMatchObject({ code: 'invalid-credentials' })
-  })
-
-  it('keep their password, role and session after the migration', () => {
-    addLegacyUser(EMAIL, PASSWORD, 'admin')
-    login()
-    const before = [...users.rows[1]]
-    backend.run('migratePasswordHashes')
-
-    expect(users.rows[1][1]).toMatch(FORMAT)
-    expect(users.rows[1].toSpliced(1, 1)).toEqual(before.toSpliced(1, 1))
-    expect(login()).toMatchObject({ status: 'success', user: { email: EMAIL, role: 'admin' } })
-    expect(login(EMAIL, 'wrong-pass')).toMatchObject({ code: 'invalid-credentials' })
-    // The old hash itself must not work as a password.
-    expect(login(EMAIL, sha256(PASSWORD))).toMatchObject({ code: 'invalid-credentials' })
-  })
-
-  it('are converted once: a second run changes nothing', () => {
-    addLegacyUser()
-    backend.signUp('new@example.org')
-    backend.run('migratePasswordHashes')
-    const after = structuredClone(users.rows)
-    backend.run('migratePasswordHashes')
-    expect(users.rows).toEqual(after)
-  })
-})
-
 describe('rows that move while a password is being hashed', () => {
   it('login starts the session on the right account', () => {
-    addLegacyUser('first@example.org')
-    addLegacyUser()
-    addLegacyUser('admin@example.org', 'other-password', 'admin')
+    addUser('first@example.org')
+    addUser()
+    addUser('admin@example.org', 'other-password', 'admin')
     beforeNextLock(() => users.deleteRow(2))
 
     expect(login()).toMatchObject({ status: 'success', user: { email: EMAIL, role: 'user' } })
@@ -100,28 +78,14 @@ describe('rows that move while a password is being hashed', () => {
   })
 
   it('login fails when the account was removed', () => {
-    addLegacyUser()
+    addUser()
     beforeNextLock(() => users.deleteRow(2))
     expect(login()).toMatchObject({ code: 'invalid-credentials' })
-  })
-
-  it('the migration leaves moved rows for the next run', () => {
-    addLegacyUser('first@example.org')
-    addLegacyUser()
-    addLegacyUser('last@example.org', 'other-password')
-    beforeNextLock(() => users.deleteRow(2))
-
-    backend.run('migratePasswordHashes')
-    backend.run('migratePasswordHashes')
-    expect(users.rows).toHaveLength(3)
-    for (const row of users.rows.slice(1)) expect(row[1]).toMatch(FORMAT)
-    expect(login()).toMatchObject({ status: 'success' })
-    expect(login('last@example.org', 'other-password')).toMatchObject({ status: 'success' })
   })
 })
 
 it('login replies busy, with no session, when the lock is taken', () => {
-  addLegacyUser()
+  addUser()
   backend.lock.busy = true
   expect(login()).toMatchObject({ code: 'busy' })
   expect(users.rows[1][3]).toBe('')

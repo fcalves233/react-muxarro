@@ -24,39 +24,25 @@ function bytesToHex(bytes) {
 }
 
 // Rounds for new password hashes. Each hash stores its own count, so changing
-// this never breaks existing accounts. Time it with timePasswordHash() first.
+// this never breaks existing accounts. Keep login under about one second.
 const PASSWORD_ROUNDS = 10000;
 
 /**
  * Hash stored in the Users sheet: "pbkdf2$<rounds>$<salt>$<hash>".
+ * PBKDF2 runs over the SHA-256 of the password, not the password itself:
+ * accounts from before salting were converted from their SHA-256 hash, so
+ * removing that step would break every login.
  */
 function hashPassword(password) {
-  return wrapPasswordHash(computeSha256(password));
-}
-
-/**
- * Turns a plain SHA-256 hash (the format used before salting) into the current
- * format. The password itself is not needed, so old rows can be converted.
- */
-function wrapPasswordHash(sha256Hex) {
   const salt = Utilities.getUuid().replace(/-/g, "");
-  return ["pbkdf2", PASSWORD_ROUNDS, salt, pbkdf2Sha256(sha256Hex, salt, PASSWORD_ROUNDS)].join("$");
+  return ["pbkdf2", PASSWORD_ROUNDS, salt, pbkdf2Sha256(computeSha256(password), salt, PASSWORD_ROUNDS)].join("$");
 }
 
 function verifyPassword(password, storedHash) {
-  const stored = String(storedHash);
-  const sha256Hex = computeSha256(password);
-  // Rows that migratePasswordHashes() has not converted yet.
-  if (isLegacyPasswordHash(stored)) return stored === sha256Hex;
-
-  const parts = stored.split("$");
+  const parts = String(storedHash).split("$");
   const rounds = Number(parts[1]);
   if (parts.length !== 4 || parts[0] !== "pbkdf2" || !Number.isInteger(rounds) || rounds < 1) return false;
-  return pbkdf2Sha256(sha256Hex, parts[2], rounds) === parts[3];
-}
-
-function isLegacyPasswordHash(storedHash) {
-  return /^[0-9a-f]{64}$/.test(String(storedHash));
+  return pbkdf2Sha256(computeSha256(password), parts[2], rounds) === parts[3];
 }
 
 /**

@@ -164,7 +164,7 @@ export function createBackend({ now = Date.UTC(2026, 11, 24, 10), quota = 100 } 
       warn: (...args) => logs.push(['warn', ...args]),
       error: (...args) => logs.push(['error', ...args]),
     },
-    SpreadsheetApp: { getActiveSpreadsheet: () => spreadsheet },
+    SpreadsheetApp: { getActiveSpreadsheet: () => spreadsheet, flush: () => {} },
     PropertiesService: {
       getScriptProperties: () => ({
         getProperty: (key) => (properties.has(key) ? properties.get(key) : null),
@@ -218,6 +218,10 @@ export function createBackend({ now = Date.UTC(2026, 11, 24, 10), quota = 100 } 
       // Apps Script returns signed bytes (-128..127).
       computeDigest: (algorithm, text) => [...crypto.createHash(algorithm).update(String(text), 'utf8').digest()]
         .map((byte) => (byte > 127 ? byte - 256 : byte)),
+      // Byte arrays in, signed bytes out (the overload the backend uses).
+      computeHmacSha256Signature: (value, key) => [...new Int8Array(
+        crypto.createHmac('sha256', Buffer.from(key)).update(Buffer.from(value)).digest(),
+      )],
       base64Encode: (bytes) => Buffer.from(bytes).toString('base64'),
     },
     ContentService: {

@@ -18,6 +18,9 @@ function handleSignup(email, password) {
       return errorJSON("server-error", "Database configuration error.");
     }
 
+    // Slow on purpose, so it runs before taking the lock.
+    const passwordHash = hashPassword(sanitizedPassword);
+
     lock = LockService.getScriptLock();
     if (!lock.tryLock(10000)) {
       console.warn("[SIGNUP WARNING] Could not acquire a lock to register a user.");
@@ -42,7 +45,7 @@ function handleSignup(email, password) {
       }
     }
 
-    sheet.appendRow([sanitizedEmail, computeSha256(sanitizedPassword), "user"]);
+    sheet.appendRow([sanitizedEmail, passwordHash, "user"]);
     const session = createSession(sheet, sheet.getLastRow());
     console.info("[SIGNUP SUCCESS] User account created:", sanitizedEmail);
 
@@ -71,6 +74,7 @@ function handleLogin(email, password) {
     return errorJSON("missing-credentials", "Email and password are required.");
   }
 
+  let lock;
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(USERS_SHEET);
     if (!sheet) {
@@ -78,35 +82,55 @@ function handleLogin(email, password) {
       return errorJSON("server-error", "Database configuration error.");
     }
 
-    const rows = sheet.getDataRange().getValues();
-    const incomingHash = computeSha256(password);
-
-    for (let i = 1; i < rows.length; i++) {
-      const [storedEmail, storedHash, userRole] = rows[i];
-      const normalizedStoredEmail = String(storedEmail).trim().toLowerCase();
-
-      if (normalizedStoredEmail === sanitizedEmail) {
-        if (storedHash === incomingHash) {
-          const session = createSession(sheet, i + 1);
-          console.info("[LOGIN SUCCESS] User authenticated successfully:", sanitizedEmail);
-
-          return responseJSON({
-            status: "success",
-            user: { email: normalizedStoredEmail, role: userRole || "user" },
-            token: session.token,
-            expiresAt: session.expiresAt
-          });
-        }
-
-        console.warn("[LOGIN FAILURE] Password mismatch for user:", sanitizedEmail);
-        return errorJSON("invalid-credentials", "Invalid email or password.");
-      }
+    const account = findUserRow(sheet, sanitizedEmail);
+    if (!account) {
+      console.warn("[LOGIN FAILURE] User email not found in sheet:", sanitizedEmail);
+      return errorJSON("invalid-credentials", "Invalid email or password.");
     }
 
-    console.warn("[LOGIN FAILURE] User email not found in sheet:", sanitizedEmail);
-    return errorJSON("invalid-credentials", "Invalid email or password.");
+    if (!verifyPassword(password, account.passwordHash)) {
+      console.warn("[LOGIN FAILURE] Password mismatch for user:", sanitizedEmail);
+      return errorJSON("invalid-credentials", "Invalid email or password.");
+    }
+
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) {
+      console.warn("[LOGIN WARNING] Could not acquire a lock to start a session.");
+      return errorJSON("busy", "Login is busy. Please try again.");
+    }
+
+    // Checking the password is slow, and a cleanup may have moved the rows
+    // meanwhile. Find the row again so the session never lands on another user.
+    const current = findUserRow(sheet, sanitizedEmail);
+    if (!current) {
+      console.warn("[LOGIN FAILURE] Account removed during login:", sanitizedEmail);
+      return errorJSON("invalid-credentials", "Invalid email or password.");
+    }
+
+    const session = createSession(sheet, current.rowNumber);
+    SpreadsheetApp.flush();
+    console.info("[LOGIN SUCCESS] User authenticated successfully:", sanitizedEmail);
+
+    return responseJSON({
+      status: "success",
+      user: { email: sanitizedEmail, role: current.role || "user" },
+      token: session.token,
+      expiresAt: session.expiresAt
+    });
   } catch (err) {
     console.error("[LOGIN SYSTEM ERROR] Exception during login processing for " + sanitizedEmail + ":", err.stack || err.toString());
     return errorJSON("server-error", "Error reading database.");
+  } finally {
+    if (lock) lock.releaseLock();
   }
+}
+
+function findUserRow(sheet, email) {
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === email) {
+      return { rowNumber: i + 1, passwordHash: rows[i][1], role: rows[i][2] };
+    }
+  }
+  return null;
 }

@@ -8,11 +8,10 @@ them.
 
 ## Now
 
-- **Passwords are stored as unsalted, single-round SHA-256** (`google_scripts/login.js`,
-  `computeSha256` in `helpers.js`). A leaked or shared Users sheet can be cracked with lookup tables
-  in minutes. Store a random salt per user and hash many rounds (for example 10,000 rounds of
-  HMAC-SHA-256 with `Utilities.computeHmacSha256Signature`), then rehash each password on its next
-  successful login.
+- **Finish the move to salted password hashes.** The code is in `google_scripts/`, but old rows stay
+  weak until it is live: run `timePasswordHash` and adjust `PASSWORD_ROUNDS`, deploy a new version,
+  run `migratePasswordHashes`, and check that every hash in the Users sheet starts with `pbkdf2$`.
+  Then delete `password_migration.js` and the old-format branch in `verifyPassword`.
 - **`.env.local` is committed** despite the `*.local` ignore rule. It holds only the Apps Script URL,
   which already ships in the public bundle, but the pattern invites real secrets later.
   `git rm --cached .env.local`.

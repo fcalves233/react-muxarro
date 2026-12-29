@@ -39,6 +39,7 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
 - Routing is `BrowserRouter` with `basename={import.meta.env.BASE_URL}`. GitHub Pages has no rewrite
   rules, so the build writes one HTML file per page plus `404.html` (`scripts/github-pages.mjs`). A new
   route also goes in `src/routes.js` (`src/routes.test.jsx` fails otherwise).
+- To add, rename or remove a page, follow the `new-page` skill (`.claude/skills/new-page/SKILL.md`).
 - Old links use `/#/path?token=…` (sent emails, and `google_scripts/main.js` still builds them).
   `LegacyHashRedirect` must keep sending them to the real page.
 - The only env var is `VITE_NEWSLETTER_SCRIPT_URL`. It is public (it ships in the bundle).

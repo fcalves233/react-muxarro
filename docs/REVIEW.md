@@ -57,8 +57,3 @@ them.
 - **Only Portuguese is indexable.** The served HTML holds an empty `<div id="root">`, and English
   exists only after a click. Pre-render the home page (for example with `vite-plugin-ssg`).
 - **`PresentationPage` loads the Drive iframe with `loading="eager"`** and has no language switch.
-
-### Claude Code setup
-
-- **A "new page" skill** (`.claude/skills/new-page/SKILL.md`): add the route to `App.jsx`, copy in
-  both languages, `useDocumentMeta`, a `docs/pages/*.md` file, the sitemap and a test.

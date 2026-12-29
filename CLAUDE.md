@@ -46,6 +46,8 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
   languages (`src/i18n/copy.test.jsx` fails otherwise).
 - A GET link must never change state (email scanners open links). Links in emails open a site page
   with a button that POSTs.
+- To merge without deploying, put `[skip-deploy]` in the commit message that lands on `master`. Never
+  use `[skip ci]` or `[ci skip]`: the required check then never runs and the pull request stays blocked.
 - Do not commit `node_modules/`, `dist/` or `.env*.local`.
 
 ## Design tokens (`src/index.css`)

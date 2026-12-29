@@ -31,7 +31,7 @@
 
 `npm run dev:mock` runs the site against `scripts/mock-api.mjs` instead of the real backend (`.env.mock` overrides `.env.local`). The mock's header comment lists the inputs that trigger each error path.
 
-The workflow `.github/workflows/deploy.yml` runs `npm ci`, lint, tests and build on every pull request and on push to `master`. Building for Pages and deploying run only on `master`, after the checks pass, and fail if the `VITE_NEWSLETTER_SCRIPT_URL` repository variable is empty. Making the `Lint, test and build` check required on `master` (Settings > Branches) stops untested merges.
+The workflow `.github/workflows/deploy.yml` runs `npm ci`, lint, tests and build on every pull request and on push to `master`. Building for Pages and deploying run only on `master`, after the checks pass, and fail if the `VITE_NEWSLETTER_SCRIPT_URL` repository variable is empty. The "Branch protection" ruleset (Settings > Rules > Rulesets) requires a pull request and a passing `Lint, test and build` check on `master`.
 
 
 ## Newsletter Architecture & Subscriber Management

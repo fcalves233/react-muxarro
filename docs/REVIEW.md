@@ -8,9 +8,6 @@ them.
 
 ## Now
 
-- **`.env.local` is committed** despite the `*.local` ignore rule. It holds only the Apps Script URL,
-  which already ships in the public bundle, but the pattern invites real secrets later.
-  `git rm --cached .env.local`.
 - **Require the CI check on `master`** (GitHub Settings > Branches). CI runs on every pull request, but
   direct pushes and merges are not blocked when "Lint, test and build" fails.
 

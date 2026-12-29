@@ -20,8 +20,9 @@ details: `DOCS.md`. Known problems and planned fixes: `docs/REVIEW.md`. Apps Scr
   run it from PowerShell, or `cmd //c "cd /d C:\\path\\to\\repo && npm test"` in Git Bash.
 - `npm run deploy:dev`: builds the working tree and force-pushes it to the dev Pages repo
   (uses `.env.staging.local`). Never run it without being asked.
-- Apps Script is deployed by hand from the Apps Script editor (no clasp yet). After editing
-  `google_scripts/`, remind the user to paste the change and deploy a new web app version.
+- `npm run deploy:gas`: uploads `google_scripts/` with clasp and updates the live backend. Never run it
+  without being asked. After editing `google_scripts/`, remind the user to run it once the change is on
+  `master`. `npm run deploy:gas -- --check` only compares and changes nothing.
 
 ## Rules
 

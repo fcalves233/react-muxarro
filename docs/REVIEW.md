@@ -22,9 +22,11 @@ them.
 - **`WEB_APP_URL` in `main.js` is no longer used** (email links use `SITE_URL`). Delete it.
 - **No `List-Unsubscribe` header.** `GmailApp` cannot set headers; adding one-click unsubscribe means
   sending through the Gmail advanced service with raw MIME and handling the one-click POST.
-- **Deploys are copied by hand** into the Apps Script editor, so nothing ties the live version to a
-  commit. Use `clasp` with a committed `.clasp.json` and `appsscript.json`, and a
-  `npm run deploy:gas` script.
+- **The email limit is a fixed 10 per run.** Reading the real quota needs a `MailApp` permission the
+  owner cannot grant at the moment. Until then a broadcast to 200 people takes 20 days, and
+  confirmation emails are lost once Gmail's daily limit is spent. When it can be granted, restore the
+  call in `remainingEmailQuota`, push it, run any function in the Apps Script editor to accept the
+  permission, and only then deploy.
 
 ### Tooling, build and docs
 

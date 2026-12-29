@@ -72,6 +72,8 @@ describe('broadcast sending', () => {
 describe('broadcast and the daily email quota', () => {
   it('sends only what the quota allows and still resumes tomorrow', () => {
     subscribers(subscriberRows(50))
+    // The backend uses a fixed limit for now; these tests cover the jobs with the real quota.
+    backend.context.remainingEmailQuota = () => backend.mail.quota
     backend.mail.quota = 10
 
     expect(broadcast()).toMatchObject({ status: 'success', sent: 10, recipients: 50 })
@@ -81,6 +83,14 @@ describe('broadcast and the daily email quota', () => {
     expect(backend.run('processBroadcastBatch')).toBe(40)
     expect(new Set(backend.sentEmails.map((mail) => mail.to)).size).toBe(50)
     expect(backend.properties.get('BROADCAST_ACTIVE')).toBe('false')
+  })
+
+  it('sends 10 per run while the real quota cannot be read', () => {
+    subscribers(subscriberRows(15))
+
+    expect(broadcast()).toMatchObject({ status: 'success', sent: 10, recipients: 15 })
+    backend.nextDay()
+    expect(backend.run('processBroadcastBatch')).toBe(5)
   })
 
   it('keeps the daily trigger if the first batch fails', () => {
@@ -93,7 +103,11 @@ describe('broadcast and the daily email quota', () => {
 })
 
 describe('long broadcasts (bug #8)', () => {
-  beforeEach(() => subscribers(subscriberRows(200)))
+  beforeEach(() => {
+    // The backend uses a fixed limit for now; these tests cover the jobs with the real quota.
+    backend.context.remainingEmailQuota = () => backend.mail.quota
+    subscribers(subscriberRows(200))
+  })
 
   it('sends 90 a day from the daily trigger and then finishes', () => {
     expect(broadcast()).toMatchObject({ sent: 90, recipients: 200 })

@@ -14,7 +14,7 @@ function processBroadcastBatch() {
   const data = sheet.getDataRange().getValues();
 
   // Confirmation and admin emails share the daily quota, so never plan to send more than is left.
-  const batchLimit = Math.min(DAILY_BATCH_LIMIT, MailApp.getRemainingDailyQuota());
+  const batchLimit = Math.min(DAILY_BATCH_LIMIT, remainingEmailQuota());
   let sentCount = 0;
   let currentRow = startRow;
 
@@ -50,6 +50,17 @@ function processBroadcastBatch() {
   }
 
   return sentCount;
+}
+
+/**
+ * Emails this run may send. Temporary workaround: reading the real quota needs a
+ * MailApp permission that the script's owner cannot grant at the moment, so this is
+ * a fixed number. Once it can be granted, replace the body with:
+ *   return MailApp.getRemainingDailyQuota();
+ * Do not add that call before then: code that uses MailApp asks for the permission.
+ */
+function remainingEmailQuota() {
+  return TEMPORARY_EMAIL_LIMIT;
 }
 
 function finishBroadcast() {
@@ -129,7 +140,7 @@ function processSignupBackground() {
     if (keys.length === 0) return;
 
     // Keep signups queued, instead of losing them, when today's email quota is spent.
-    const quota = MailApp.getRemainingDailyQuota();
+    const quota = remainingEmailQuota();
     const batch = keys.slice(0, Math.max(0, quota));
 
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NEWSLETTER_SHEET);

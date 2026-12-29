@@ -5,6 +5,8 @@
  * handlers and helpers in the other files are available here directly.
  */
 const DAILY_BATCH_LIMIT = 90;
+// Emails per run while the script may not read the real quota (see remainingEmailQuota).
+const TEMPORARY_EMAIL_LIMIT = 10;
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_VC5xwNpse5VW_aHq6V6F8GdiEAn9rbbIEGcsYvzcNyqcyR_3ZgXCgOB6u4SDsHkA/exec";
 // Public site. Email links point here so that no GET request changes state.
 const SITE_URL = "https://stopmegaresort.org/";

@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { copy } from '../i18n/copy.jsx'
@@ -38,7 +38,8 @@ describe('session handling (bug #10)', () => {
     await userEvent.click(screen.getByRole('button', { name: pt.authPages.requestAdmin }))
 
     expect(await screen.findByText(pt.errors['session-invalid'])).toBeInTheDocument()
-    expect(app.path()).toBe('/login')
+    // The message can show just before the new route is recorded.
+    await waitFor(() => expect(app.path()).toBe('/login'))
   })
 
   it('keeps the session for other errors and shows them translated', async () => {
@@ -88,7 +89,7 @@ describe('admin approval page (bug #2)', () => {
     await userEvent.click(screen.getByRole('button', { name: pt.authPages.login.submit }))
 
     expect(await screen.findByText('volunteer@example.org')).toBeInTheDocument()
-    expect(app.path()).toBe('/admin/approve?token=xyz')
+    await waitFor(() => expect(app.path()).toBe('/admin/approve?token=xyz'))
 
     await userEvent.click(screen.getByRole('button', { name: pt.adminApproval.approve }))
 

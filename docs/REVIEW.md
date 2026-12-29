@@ -6,11 +6,6 @@ items are removed, and the git history records how they were fixed.
 Each item gives where the problem is, why it matters and the fix. Items are grouped by when to do
 them.
 
-## Now
-
-- **Require the CI check on `master`** (GitHub Settings > Branches). CI runs on every pull request, but
-  direct pushes and merges are not blocked when "Lint, test and build" fails.
-
 ## Later
 
 ### Frontend
@@ -74,8 +69,6 @@ them.
 
 ### CI, deployment and repo hygiene
 
-- **Three skip markers** are in use: `[skip-deploy]` (workflow) and the GitHub built-ins `[ci skip]`
-  and `[skip ci]` (commit messages). Document one convention in `CLAUDE.md`.
 - **`scripts/deploy-dev.mjs` puts the branch name in a shell string**
   (``git commit -q -m "${message}"``), so a branch name with a quote breaks it. Use `execFileSync`
   with an argument array.

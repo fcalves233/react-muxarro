@@ -44,7 +44,7 @@ These files are pasted by hand into one Apps Script project and deployed as a we
 | Where | Layout |
 | --- | --- |
 | `NewsletterSubscribers` sheet | A Email, B Status (`Subscribed`/`Unsubscribed`), C unsubscribe token, D pending for the current broadcast, E last sent, F TestEnabled |
-| `Users` sheet | A Email, B password hash, C role (`user`/`admin`), D session token hash, E session expiry (ms) |
+| `Users` sheet | A Email, B password hash (`pbkdf2$<rounds>$<salt>$<hash>`), C role (`user`/`admin`), D session token hash, E session expiry (ms) |
 | `Broadcast` sheet | A1: the running broadcast as JSON `{ subject, body }`, cleared when it finishes |
 | Script Properties | `PENDING_SIGNUP_<hash>` queued emails, `ADMIN_APPROVAL_<hash>` pending approvals, `ADMIN_REQUEST_AT_<hash>` last request time, `BROADCAST_ACTIVE`, `LAST_PROCESSED_ROW` |
 | Script cache | `SUBSCRIBE_COUNT_<hour>` signups this hour (cap 30) |

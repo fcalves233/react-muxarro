@@ -83,7 +83,7 @@ Read the rules in `CLAUDE.md` first. Before starting, settle these from the requ
 
 `google_scripts/main.js` builds links as `SITE_URL + "#/path?token=…"`, which `LegacyHashRedirect`
 sends to the real page. A new link can use `SITE_URL + "path?token=…"` directly, once the page is
-live. Remind the user to deploy a new Apps Script version by hand.
+live. Remind the user to run `npm run deploy:gas` once it is on `master`.
 
 ## Renaming or removing a page
 

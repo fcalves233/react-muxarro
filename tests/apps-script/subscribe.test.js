@@ -93,6 +93,8 @@ describe('signup job (bug #9)', () => {
   })
 
   it('keeps signups queued when the email quota is spent and retries in an hour', () => {
+    // The backend uses a fixed limit for now; this covers the job with the real quota.
+    backend.context.remainingEmailQuota = () => backend.mail.quota
     backend.mail.quota = 1
     subscribe('a@example.org')
     subscribe('b@example.org')
@@ -103,6 +105,14 @@ describe('signup job (bug #9)', () => {
     expect(backend.pendingSignups()).toHaveLength(2)
     const [retry] = backend.triggersFor('processSignupBackground')
     expect(retry.kind.after).toBe(HOUR)
+  })
+
+  it('registers 10 signups per run while the real quota cannot be read', () => {
+    for (let i = 0; i < 12; i++) subscribe(`person${i}@example.org`)
+    backend.run('processSignupBackground')
+
+    expect(rows()).toHaveLength(10)
+    expect(backend.pendingSignups()).toHaveLength(2)
   })
 
   it('reschedules itself instead of losing the queue when the lock is busy', () => {

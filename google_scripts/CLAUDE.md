@@ -1,6 +1,6 @@
 # Apps Script backend
 
-These files are pasted by hand into one Apps Script project and deployed as a web app
+These files are uploaded to one Apps Script project with `npm run deploy:gas` and deployed as a web app
 (**Execute as: Me**, **Who has access: Anyone**). They are not built or bundled. API and flows:
 `DOCS.md`.
 
@@ -11,9 +11,10 @@ These files are pasted by hand into one Apps Script project and deployed as a we
 - Entry points are `doPost` (JSON body, routed on `action` in `main.js`), `doGet`, and functions
   run by triggers (`processSignupBackground`, `processBroadcastBatch`). New POST actions go in the
   `doPost` switch.
-- After any change, remind the user to paste every changed file into the Apps Script editor and
-  deploy a **new version** (Deploy > Manage deployments > Edit > New version). Saving alone changes
-  nothing live. A newly used Google service also prompts for authorisation again.
+- After any change, remind the user to run `npm run deploy:gas` once it is on `master`. Merging alone
+  changes nothing live. A newly used Google service also needs authorising again: run any function
+  once in the Apps Script editor.
+- Never edit code in the Apps Script editor: the next deploy overwrites it.
 
 ## Rules
 
@@ -35,7 +36,8 @@ These files are pasted by hand into one Apps Script project and deployed as a we
 ## Quotas
 
 - Gmail: 100 emails a day, shared by signup confirmations, admin request emails and broadcasts.
-  Never plan to send more than `MailApp.getRemainingDailyQuota()`; broadcasts send at most 90 a day.
+  Never plan to send more than `remainingEmailQuota()`; broadcasts send at most 90 a day.
+  For now it returns a fixed 10 per run: do not use `MailApp` until the owner can grant its permission.
 - 20 triggers per script, 6 minutes per run, 9 KB per Script Property value, 50,000 characters per
   sheet cell.
 

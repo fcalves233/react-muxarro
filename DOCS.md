@@ -107,7 +107,17 @@ The deployment the live site uses (checked 2026-12-29):
 
 https://script.google.com/macros/s/AKfycbwjxCUyxx3HQzAnHS5F9N3zo61WtNWy80diF1u06O67d1v01OqHKjiEWE1Gdn4MsfJG/exec
 
-The `VITE_NEWSLETTER_SCRIPT_URL` repository variable (Settings > Secrets and variables > Actions > Variables) decides which one the site is built with. Update this section when a new deployment changes the address.
+The `VITE_NEWSLETTER_SCRIPT_URL` repository variable (Settings > Secrets and variables > Actions > Variables) decides which one the site is built with. Update this section, and `DEPLOYMENT_ID` in `scripts/deploy-gas.mjs`, when a new deployment changes the address.
+
+### Deploying the backend
+
+`npm run deploy:gas` (`scripts/deploy-gas.mjs`) uploads `google_scripts/` with [clasp](https://github.com/google/clasp) and updates the deployment above, so its address stays the same. It stops if there are uncommitted changes, if the commit is not on `origin/master`, or if lint or tests fail. After uploading, it downloads the project again and deploys only if it matches the commit. The commit hash and title become the deployment's description: `npx clasp list-deployments` shows which commit is live.
+
+`npm run deploy:gas -- --check` compares `google_scripts/` with the Apps Script project and changes nothing.
+
+To roll back, find the version number with `npx clasp list-versions` and run `npx clasp update-deployment <deployment id> -V <version> -d "Roll back to version <version>"`.
+
+Setup on a new computer: `npm ci`, turn on the Apps Script API at https://script.google.com/home/usersettings, then `npx clasp login` with the account that owns the script. The login is saved in `.clasprc.json` in your home folder; never commit it. `.clasp.json` (which project to upload to) and `google_scripts/appsscript.json` (the project's settings) are committed.
 
 
 ### Diagram

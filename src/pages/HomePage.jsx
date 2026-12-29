@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LandscapeDrawing from '../components/LandscapeDrawing.jsx'
+import RichText from '../components/RichText.jsx'
 import { HeaderTools, Octagon, SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import VoteResult from '../components/VoteResult.jsx'
 import { instagramUrl } from '../campaign.js'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
 import { useLanguage } from '../i18n/useLanguage.js'
+import './HomePage.css'
 
 function HomePage() {
   const { language, setLanguage } = useLanguage()
@@ -15,6 +17,13 @@ function HomePage() {
   const [manualCopyUrl, setManualCopyUrl] = useState('')
   const t = copy[language]
   useDocumentMeta({ title: t.title, description: t.description })
+
+  // The browser handles clicks on #why and #action, but on a direct visit to
+  // /#why it looks for the section before React has rendered it.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
 
   async function shareCampaign() {
     const shareData = {
@@ -63,21 +72,21 @@ function HomePage() {
             <Octagon className="hero-sign" />
           </div>
           <h1 id="hero-title"><span className="visually-hidden">Stop </span>Megaresort<small>Santo Isidoro</small></h1>
-          <p className="lead">{t.heroLead}</p>
+          <p className="lead"><RichText>{t.heroLead}</RichText></p>
         </div>
 
         <div className="hero-right">
-          <h2>{t.callTitle}</h2>
-          <p className="intro">{t.intro}</p>
+          <h2><RichText>{t.callTitle}</RichText></h2>
+          <p className="intro"><RichText>{t.intro}</RichText></p>
           <VoteResult result={t.voteResult} />
-          <p className="speak">{t.nextSteps}</p>
+          <p className="speak"><RichText>{t.nextSteps}</RichText></p>
         </div>
       </section>
 
       <section className="middle-band" id="why">
         <div className="wrap middle">
           <section className="manifesto" aria-labelledby="manifesto-title">
-            <h2 id="manifesto-title">{t.bigLine}</h2>
+            <h2 id="manifesto-title"><RichText>{t.bigLine}</RichText></h2>
           </section>
 
           <section className="args" aria-label={t.argumentsLabel}>
@@ -85,7 +94,7 @@ function HomePage() {
               <article className="arg" key={argument.id}>
                 <Octagon>{index + 1}</Octagon>
                 <h3>{argument.title}</h3>
-                <p>{argument.text}</p>
+                <p><RichText>{argument.text}</RichText></p>
               </article>
             ))}
           </section>
@@ -96,7 +105,7 @@ function HomePage() {
             ))}
           </ul>
 
-          <p className="density">{t.density}</p>
+          <p className="density"><RichText>{t.density}</RichText></p>
 
           <section className="sources" aria-labelledby="sources-title">
             <h3 id="sources-title">{t.sourcesTitle}</h3>

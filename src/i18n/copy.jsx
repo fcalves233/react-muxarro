@@ -1,3 +1,10 @@
+/**
+ * All the text on the site. Plain strings, so no React knowledge is needed to edit them.
+ *
+ * Some longer texts accept marks, drawn by src/components/RichText.jsx:
+ *   **bold**   *accent colour*   ==red highlight==   \n line break
+ * \u00a0 is a space that never breaks across lines: use it between a number and its noun.
+ */
 export const copy = {
   en: {
     projectName: 'JUNTOS PELO CASAL DO MUXARRO',
@@ -12,9 +19,9 @@ export const copy = {
     actionNav: 'Act',
     headerCta: 'Share',
     learnMore: 'Learn more',
-    heroLead: <>The mega resort planned for Casal do Muxarro, in Santo Isidoro, would bring <b>1,432 tourist beds</b> our community can't handle. The municipal assembly voted it down.</>,
-    callTitle: <>The assembly <em>said no</em></>,
-    intro: <>On <strong>Wednesday 16 December</strong>, the <strong>Mafra municipal assembly</strong> rejected the detailed plan for the mega resort at Casal do Muxarro. <strong>We showed up, and we were heard.</strong></>,
+    heroLead: 'The mega resort planned for Casal do Muxarro, in Santo Isidoro, would bring **1,432 tourist beds** our community can\'t handle. The municipal assembly voted it down.',
+    callTitle: 'The assembly *said no*',
+    intro: 'On **Wednesday 16 December**, the **Mafra municipal assembly** rejected the detailed plan for the mega resort at Casal do Muxarro. **We showed up, and we were heard.**',
     voteResult: {
       label: 'Municipal assembly vote · 16.12',
       verdict: 'Rejected',
@@ -27,13 +34,13 @@ export const copy = {
       ],
       thanks: 'Thank you to everyone who raised their voice against this mega resort.',
     },
-    nextSteps: <><strong>We're staying alert.</strong> Get email updates or follow us on Instagram to hear what happens next.</>,
-    bigLine: <><span className="hl"><span className="nw">1,432 tourist</span> beds</span> in a parish of <span className="hl nw">4,300 residents</span>? It's absurd, because:</>,
+    nextSteps: '**We\'re staying alert.** Get email updates or follow us on Instagram to hear what happens next.',
+    bigLine: '==1,432\u00a0tourist beds== in a parish of ==4,300\u00a0residents==? It\'s absurd, because:',
     argumentsLabel: 'Why we say no',
     arguments: [
-      { id: 'too-big', title: 'Too big', text: <>Roads, water, sewage and waste can't cope. <b>The landfill is almost full</b> and rubbish collection already falls short.</> },
-      { id: 'unfair', title: 'Unfair', text: <>Locals can barely get permission to build or fix up their own homes. <b>But a mega resort? No problem.</b></> },
-      { id: 'nature', title: 'Nature lost', text: <><b>79 hectares</b> of beautiful, peaceful countryside, home to protected species.</> },
+      { id: 'too-big', title: 'Too big', text: 'Roads, water, sewage and waste can\'t cope. **The landfill is almost full** and rubbish collection already falls short.' },
+      { id: 'unfair', title: 'Unfair', text: 'Locals can barely get permission to build or fix up their own homes. **But a mega resort? No problem.**' },
+      { id: 'nature', title: 'Nature lost', text: '**79 hectares** of beautiful, peaceful countryside, home to protected species.' },
     ],
     factsLabel: 'The project in numbers',
     facts: [
@@ -42,7 +49,7 @@ export const copy = {
       { id: 'beds', value: '1,432', label: 'tourist beds' },
       { id: 'people', value: '~4,300', label: 'residents in the parish' },
     ],
-    density: <>The council calls the project <strong>“low density”</strong>. But for our parish, this is anything but small.</>,
+    density: 'The council calls the project **“low density”**. But for our parish, this is anything but small.',
     sourcesTitle: 'Official sources',
     sources: [
       { id: 'plan', href: 'https://www.cm-mafra.pt/pages/3082', label: 'Detailed plan for Casal do Muxarro (Mafra council, in Portuguese)' },
@@ -87,7 +94,7 @@ export const copy = {
       broadcastEyebrow: 'Campaign communications',
       subscribeEyebrow: 'Stay connected',
       broadcastHeading: 'Write to the list.',
-      subscribeHeading: <>Keep in<br />touch.</>,
+      subscribeHeading: 'Keep in\ntouch.',
       broadcastIntro: 'Compose a message for active newsletter subscribers.',
       subscribeIntro: 'Get occasional updates about the campaign and the future of Muxarro.',
       subjectLabel: 'Email subject',
@@ -214,9 +221,9 @@ export const copy = {
     actionNav: 'Agir',
     headerCta: 'Partilhar',
     learnMore: 'Saber mais',
-    heroLead: <>O mega resort previsto para o Casal do Muxarro, em Santo Isidoro, trazia <b>1.432 camas turísticas</b> que a nossa comunidade não aguenta. A Assembleia Municipal chumbou-o.</>,
-    callTitle: <>A Assembleia <em>disse não</em></>,
-    intro: <>Na <strong>quarta-feira, 16 de dezembro</strong>, a <strong>Assembleia Municipal de Mafra</strong> rejeitou o Plano de Pormenor do mega resort no Casal do Muxarro. <strong>Estivemos lá e fomos ouvidos.</strong></>,
+    heroLead: 'O mega resort previsto para o Casal do Muxarro, em Santo Isidoro, trazia **1.432 camas turísticas** que a nossa comunidade não aguenta. A Assembleia Municipal chumbou-o.',
+    callTitle: 'A Assembleia *disse não*',
+    intro: 'Na **quarta-feira, 16 de dezembro**, a **Assembleia Municipal de Mafra** rejeitou o Plano de Pormenor do mega resort no Casal do Muxarro. **Estivemos lá e fomos ouvidos.**',
     voteResult: {
       label: 'Votação na Assembleia Municipal · 16.12',
       verdict: 'Rejeitado',
@@ -229,13 +236,13 @@ export const copy = {
       ],
       thanks: 'Obrigado a todos que ergueram as suas vozes contra este mega resort.',
     },
-    nextSteps: <><strong>Continuamos atentos.</strong> Recebam notícias por email ou sigam-nos no Instagram para saber o que vem a seguir.</>,
-    bigLine: <><span className="hl"><span className="nw">1.432 camas</span> turísticas</span> numa freguesia com <span className="hl nw">4.300 habitantes</span>? É absurdo porque:</>,
+    nextSteps: '**Continuamos atentos.** Recebam notícias por email ou sigam-nos no Instagram para saber o que vem a seguir.',
+    bigLine: '==1.432\u00a0camas turísticas== numa freguesia com ==4.300\u00a0habitantes==? É absurdo porque:',
     argumentsLabel: 'Porque dizemos não',
     arguments: [
-      { id: 'too-big', title: 'Grande demais', text: <>Estradas, água, esgotos e lixo não aguentam. <b>O aterro já está quase cheio</b> e a recolha de lixo falha.</> },
-      { id: 'unfair', title: 'Injusto', text: <>Os locais mal conseguem licença para construir ou recuperar a própria casa. <b>Mas um mega resort? Sem problema.</b></> },
-      { id: 'nature', title: 'Natureza perdida', text: <><b>79 hectares</b> de campo bonito e tranquilo, onde vivem espécies protegidas.</> },
+      { id: 'too-big', title: 'Grande demais', text: 'Estradas, água, esgotos e lixo não aguentam. **O aterro já está quase cheio** e a recolha de lixo falha.' },
+      { id: 'unfair', title: 'Injusto', text: 'Os locais mal conseguem licença para construir ou recuperar a própria casa. **Mas um mega resort? Sem problema.**' },
+      { id: 'nature', title: 'Natureza perdida', text: '**79 hectares** de campo bonito e tranquilo, onde vivem espécies protegidas.' },
     ],
     factsLabel: 'O projeto em números',
     facts: [
@@ -244,7 +251,7 @@ export const copy = {
       { id: 'beds', value: '1.432', label: 'camas turísticas' },
       { id: 'people', value: '~4.300', label: 'habitantes na freguesia' },
     ],
-    density: <>A Câmara Municipal descreve o projeto como de <strong>“baixa densidade”</strong>. Mas para a nossa freguesia, isto não é pouco.</>,
+    density: 'A Câmara Municipal descreve o projeto como de **“baixa densidade”**. Mas para a nossa freguesia, isto não é pouco.',
     sourcesTitle: 'Fontes oficiais',
     sources: [
       { id: 'plan', href: 'https://www.cm-mafra.pt/pages/3082', label: 'Plano de Pormenor do Casal do Muxarro (Câmara Municipal de Mafra)' },
@@ -289,7 +296,7 @@ export const copy = {
       broadcastEyebrow: 'Comunicação da campanha',
       subscribeEyebrow: 'Acompanhe a campanha',
       broadcastHeading: 'Escreva à lista.',
-      subscribeHeading: <>Fique<br />em contacto.</>,
+      subscribeHeading: 'Fique\nem contacto.',
       broadcastIntro: 'Escreva uma mensagem para as pessoas inscritas na newsletter.',
       subscribeIntro: 'Receba notícias ocasionais sobre a campanha e o futuro do Muxarro.',
       subjectLabel: 'Assunto do email',

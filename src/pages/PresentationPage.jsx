@@ -4,6 +4,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { copy } from '../i18n/copy.jsx'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { presentationDownloadUrl, presentationPreviewUrl } from '../presentation.js'
+import './PresentationPage.css'
 
 function PresentationPage() {
   const { language } = useLanguage()

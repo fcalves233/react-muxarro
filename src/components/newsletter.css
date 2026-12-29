@@ -12,10 +12,6 @@
   color: var(--ink);
 }
 
-.newsletter-header {
-  position: static;
-}
-
 .newsletter-content {
   width: min(680px, calc(100% - 48px));
   flex: 1;
@@ -29,7 +25,7 @@
   margin: 0 0 16px;
   color: var(--ink);
   font-family: var(--display);
-  font-size: clamp(56px, 8vw, 84px);
+  font-size: var(--text-page-title);
   font-weight: 400;
   line-height: 0.95;
   text-transform: uppercase;
@@ -48,7 +44,7 @@
   max-width: 510px;
   margin: 0 0 38px;
   color: var(--ink-soft);
-  font-size: 19px;
+  font-size: var(--text-lg);
   line-height: 1.6;
 }
 
@@ -61,7 +57,7 @@
   margin-top: 8px;
   color: var(--ink);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -76,7 +72,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 17px;
+  font-size: var(--text-md);
 }
 
 .newsletter-form input {
@@ -99,7 +95,7 @@
 .newsletter-field-note {
   margin: 0 0 8px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -109,7 +105,7 @@
   border-left: 4px solid var(--yellow);
   background: var(--surface);
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.6;
 }
 
@@ -149,7 +145,7 @@
 .auth-switch {
   margin: 24px 0 0;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 
 .auth-switch a {
@@ -176,7 +172,7 @@
 .account-details dt {
   color: var(--ink-soft);
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: var(--text-xs);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -184,7 +180,7 @@
 .account-details dd {
   margin: 0;
   color: var(--ink);
-  font-size: 18px;
+  font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
 
@@ -193,8 +189,10 @@
     width: calc(100% - 40px);
     padding: 64px 0 72px;
   }
+}
 
-  .newsletter-content h1 {
-    font-size: 52px;
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-content {
+    animation: none;
   }
 }

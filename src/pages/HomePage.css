@@ -1,0 +1,414 @@
+/* Home page. The vote result ticket has its own file: components/VoteResult.css. */
+
+.home-page {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  min-height: calc(100vh - 72px);
+  color: var(--white);
+  line-height: 1.35;
+}
+
+/* Left: the drawn fields with a stop sign on a pole, title and lead on top */
+.hero-left {
+  --sign: clamp(120px, 15vw, 230px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px var(--gutter) 64px;
+  background: var(--hero-ground);
+  text-align: center;
+}
+
+.hero-land {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-left::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--hero-shade);
+}
+
+.hero-signpost {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.hero-pole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 14px;
+  height: 200vh;
+  transform: translateX(-50%);
+  background: var(--hero-pole);
+}
+
+.hero-sign.octagon {
+  width: var(--sign);
+  height: var(--sign);
+  font-size: calc(var(--sign) * 0.33);
+  letter-spacing: 1px;
+}
+
+.hero-sign.octagon::before {
+  inset: 4%;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-hero);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-shadow: 0 4px 24px var(--shadow-strong);
+}
+
+.hero h1 small {
+  display: block;
+  margin-top: 0.25em;
+  padding-left: 0.2em;
+  font-family: var(--ui);
+  font-size: var(--text-hero-place);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+}
+
+.hero .lead {
+  width: min(600px, 82%);
+  margin: 4cqw 0 0;
+  padding: 12px 16px;
+  background: var(--red);
+  box-shadow: 0 12px 30px var(--shadow);
+  font-size: var(--text-hero-lead);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.hero .lead strong {
+  font-weight: inherit;
+}
+
+/* Right: announcement, black with a red ticket and hard yellow accents */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 56px var(--gutter);
+  background: var(--black);
+}
+
+.hero-right h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-announcement);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.hero-right h2 em {
+  color: var(--yellow);
+  font-style: normal;
+}
+
+.intro {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+
+.intro strong {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.speak {
+  margin: 0;
+  color: var(--yellow);
+  font-size: var(--text-md);
+}
+
+/* Middle: hard yellow band with black text */
+.middle-band {
+  --ink: var(--black);
+  background: var(--yellow);
+  color: var(--ink);
+  scroll-margin-top: 72px;
+}
+
+.middle {
+  padding-bottom: 90px;
+}
+
+.manifesto {
+  padding: 80px 0 8px;
+}
+
+.manifesto h2 {
+  max-width: 1000px;
+  margin: 0 auto;
+  font-family: var(--display);
+  font-size: var(--text-manifesto);
+  font-weight: 400;
+  line-height: 1.12;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.manifesto .hl {
+  color: var(--red);
+}
+
+.args {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  padding: 56px 0 8px;
+}
+
+.arg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.arg .octagon {
+  width: 72px;
+  height: 72px;
+  font-size: var(--text-sign-number);
+  letter-spacing: 0;
+}
+
+.arg .octagon::before {
+  inset: 3px;
+}
+
+.arg h3 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: var(--text-argument);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.arg p {
+  max-width: 340px;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.arg strong {
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 60px 0 0;
+  padding: 0;
+  border: 2px solid var(--black);
+  background: var(--red);
+  color: var(--white);
+  list-style: none;
+}
+
+.facts li {
+  padding: 24px;
+  border-right: 2px solid var(--black);
+}
+
+.facts li:last-child {
+  border-right: 0;
+}
+
+.facts b {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--text-figure);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.facts span {
+  font-size: var(--text-sm);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.density {
+  max-width: 760px;
+  margin: 28px 0 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.density strong {
+  font-weight: inherit;
+}
+
+.sources {
+  margin-top: 36px;
+  font-size: var(--text-base);
+}
+
+.sources h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sources ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.sources-more {
+  margin: 18px 0 0;
+}
+
+.sources-more a {
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-transform: uppercase;
+}
+
+/* Share */
+.share-section {
+  padding: 90px 0;
+  background: var(--black);
+  color: var(--white);
+  text-align: center;
+  scroll-margin-top: 72px;
+}
+
+.share-section h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-section);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.share-section > .wrap > p {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.share-manual-copy {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin: 24px auto 0;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: var(--text-sm);
+}
+
+.share-manual-copy input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.share-manual-copy input:focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.share-section > .wrap > .share-tags {
+  margin-top: 30px;
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  letter-spacing: 1px;
+}
+
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-left {
+    --sign: clamp(110px, 22vw, 200px);
+    min-height: min(92vh, 900px);
+  }
+}
+
+@media (max-width: 880px) {
+  .hero .lead {
+    width: 90%;
+  }
+
+  .hero-right {
+    padding: 48px var(--gutter);
+  }
+
+  .manifesto {
+    padding-top: 56px;
+  }
+
+  .args {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .facts li:nth-child(2) {
+    border-right: 0;
+  }
+
+  .facts li:nth-child(-n + 2) {
+    border-bottom: 2px solid var(--black);
+  }
+}

@@ -1,39 +1,12 @@
 # Repo review: open items
 
-Updated 2026-12-26 from the review of 2026-12-15. This file lists only what still needs doing; fixed
+Updated 2026-12-29 from the review of 2026-12-15. This file lists only what still needs doing; fixed
 items are removed, and the git history records how they were fixed.
 
 Each item gives where the problem is, why it matters and the fix. Items are grouped by when to do
 them.
 
 ## Later
-
-### Frontend
-
-- **In-page anchors inside a `HashRouter`.** `href="#why"` turns the route into `/why` and only works
-  because the catch-all `*` route renders `HomePage`. A route named `why`, `action` or `home` would
-  break the nav. Scroll with an `onClick` handler, or move to `BrowserRouter` (see SEO below).
-- **`PresentationPdfViewer.jsx` has 9 state variables and a hand-written JSONP loader**, and
-  `pageNumber` is never reset when the document changes. Move the loader into a `usePresentationPdf`
-  hook, or remove it with the static PDF below.
-- **`copy.jsx` mixes strings and JSX** (bold spans, `className="hl"`), so only developers can edit the
-  copy. A test now keeps `pt` and `en` in step; moving the markup to small components or markdown
-  would let others edit the text.
-- **Stale design references.** `LandscapeDrawing.jsx:1` and `App.css:3` cite `mockups/` files that
-  are no longer on `master`. Keep one reference image or HTML file in `docs/design/` and point to it,
-  so changes can be compared against the design.
-
-### CSS
-
-- **`App.css` is 1,169 lines for every page.** Split it by page or use CSS modules.
-- **26 raw hex colours** in `App.css` and `newsletter.css` sit outside the tokens, and font sizes are
-  hard-coded pixels (14 to 19 px) with only a partial type scale. Move them to tokens in
-  `index.css`.
-- **Duplicate tokens.** `--black`, `--night`, `--paper` and `--share-bg` are all `#2b2b2b`. Fold them
-  into the tokens documented in `CLAUDE.md`.
-- **Fonts load from Google Fonts with a CSS `@import`**, which blocks first paint and sends each
-  visitor's IP to Google. Self-host Anton and Inter (for example with `@fontsource`), with
-  `font-display: swap` and a preload for Anton.
 
 ### Apps Script backend
 
@@ -77,14 +50,10 @@ them.
 
 - **No `og:image` or Twitter card.** Links shared on WhatsApp and Instagram show no picture. Add a
   1200 x 630 image plus `og:image`, `og:locale` (`pt_PT`) and `twitter:card` in `index.html`.
-- **Hash routing hides pages from search.** With `HashRouter`, `/#/learn-more` cannot be indexed or
-  shared with its own preview. GitHub Pages can serve a `BrowserRouter` app if the build copies
-  `index.html` to `404.html`.
+- **Pages have addresses but not their own preview.** The build writes `learn-more.html` and the
+  others as copies of `index.html`, so each has the home page's title, description and canonical
+  URL until React runs. Write per-page tags in `scripts/github-pages.mjs` and add the public pages
+  to `public/sitemap.xml`.
 - **Only Portuguese is indexable.** The served HTML holds an empty `<div id="root">`, and English
   exists only after a click. Pre-render the home page (for example with `vite-plugin-ssg`).
 - **`PresentationPage` loads the Drive iframe with `loading="eager"`** and has no language switch.
-
-### Claude Code setup
-
-- **A "new page" skill** (`.claude/skills/new-page/SKILL.md`): add the route to `App.jsx`, copy in
-  both languages, `useDocumentMeta`, a `docs/pages/*.md` file, the sitemap and a test.
